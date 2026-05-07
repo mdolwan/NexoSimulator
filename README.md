@@ -30,13 +30,23 @@ Ces dépendances ont été sélectionnées pour leur maturité industrielle, leu
 
 ```text
 NexoSimulator/
-── main.py                  # Point d'entrée et routes API
+├── main.py # Point d'entrée et routes API FastAPI
 ├── app/
-│   ├── services/
-│   │   ├── audit_logger.py  # Journalisation sécurisée (Masquage PAN/CVV)
-│   │   ├── converter.py     # Conversion JSON vers XML pour validation
-│   │   └── xsd_validator.py # Moteur de validation XSD (lxml)
+│ ├── init.py
+│ └── services/
+│ ├── init.py
+│ ├── audit_logger.py # Journalisation sécurisée (Masquage PAN/CVV)
+│ ├── converter.py # Conversion JSON vers XML pour validation
+│ └── xsd_validator.py # Moteur de validation XSD (lxml)
 ├── schemas/
-│   ├── nexo_schema.xsd      # Schéma de validation Nexo
-│   └── iso20022_pain001.xsd # Schéma de validation ISO 20022
-└── templates/               # Interface Web (Éditeur JSON & Visualisation)
+│ ├── nexo_schema.xsd # Schéma de validation Nexo
+│ ├── nexo_sale_request.xsd # Schéma alternatif Nexo
+│ └── iso20022_pain001.xsd # Schéma de validation ISO 20022
+├── templates/
+│ ├── index.html # Interface Web principale (Éditeur JSON)
+│ └── index01.html # Version alternative de l'interface
+├── static/
+│ └── style.css # Feuilles de style CSS
+├── .gitignore # Fichiers exclus du versionning Git
+├── requirements.txt # Dépendances Python
+└── README.md # Documentation du projet
