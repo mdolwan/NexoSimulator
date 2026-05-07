@@ -1,0 +1,17 @@
+# Environnement virtuel Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Logs et fichiers temporaires
+*.log
+.DS_Store
+Thumbs.db
+
+# Données sensibles (ne jamais commiter)
+.env
+*.key
+*.pem
+*.crt
+secrets.json

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Schéma XSD mis à jour pour inclure le code de sécurité (CVV/CVC) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <!-- Élément racine : SaleRequest -->
+  <xs:element name="SaleRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="messageHeader" type="MessageHeaderType"/>
+        <xs:element name="saleRequest" type="SaleRequestType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Structure de l'en-tête -->
+  <xs:complexType name="MessageHeaderType">
+    <xs:sequence>
+      <xs:element name="protocolVersion" type="xs:string"/>
+      <xs:element name="messageClass" type="xs:string"/>
+      <xs:element name="messageCategory" type="xs:string"/>
+      <xs:element name="messageType" type="xs:string"/>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element name="timestamp" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Structure de la requête de vente (Ordre strict respecté) -->
+  <xs:complexType name="SaleRequestType">
+    <xs:sequence>
+      <xs:element name="saleTransactionID" type="xs:string"/>
+      <xs:element name="saleToAcquirerData" type="SaleToAcquirerDataType" minOccurs="0"/>
+      <xs:element name="paymentTransaction" type="PaymentTransactionType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Structure optionnelle des données de l'acquéreur -->
+  <xs:complexType name="SaleToAcquirerDataType">
+    <xs:sequence>
+      <xs:element name="merchantID" type="xs:string"/>
+      <xs:element name="terminalID" type="xs:string"/>
+      <xs:element name="acquirerID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Structure de la transaction financière -->
+  <xs:complexType name="PaymentTransactionType">
+    <xs:sequence>
+      <xs:element name="amountsReq" type="AmountsReqType"/>
+      <xs:element name="paymentData" type="PaymentDataType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Structure du montant (Strictement numérique) -->
+  <xs:complexType name="AmountsReqType">
+    <xs:sequence>
+      <xs:element name="currency" type="xs:string"/>
+      <xs:element name="requestedAmount" type="xs:decimal"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Structure des données de carte (Ajout du CVV sécurisé) -->
+  <xs:complexType name="PaymentDataType">
+    <xs:sequence>
+      <xs:element name="cardNumber" type="xs:string"/>
+      <xs:element name="expiryDate" type="xs:string"/>
+      <xs:element name="cardholderName" type="xs:string"/>
+      <!-- Code CVV/CVC : Chaîne stricte, jamais stockée dans les logs -->
+      <xs:element name="cardVerificationValue" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

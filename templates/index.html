@@ -1,0 +1,163 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validateur de Messages Nexo & ISO20022</title>
+    <style>
+        /* Styles CSS intégrés pour une interface de validation technique */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        .status-bar { background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 4px; margin-bottom: 20px; text-align: center; }
+        textarea { width: 100%; height: 220px; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 13px; direction: ltr; text-align: left; }
+        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background-color: #2980b9; }
+        .response-box { margin-top: 20px; background: #2d3436; color: #00ff00; padding: 15px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; min-height: 120px; display: none; }
+        .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #ddd; }
+        .tab { padding: 10px 20px; cursor: pointer; font-weight: bold; user-select: none; }
+        .tab.active { border-bottom: 2px solid #3498db; color: #3498db; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🏦 Validateur de Messages Nexo & ISO20022</h1>
+        <p style="text-align: center; color: #7f8c8d;">Projet de Portfolio - Mohammad OLWAN</p>
+        <div class="status-bar">✅ Validation XSD Stricte & Conformité PCI-DSS</div>
+
+        <!-- Onglets de navigation -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab(this, 'nexo')">Nexo POS (Sale)</div>
+            <div class="tab" onclick="switchTab(this, 'iso')">ISO 20022 (Pain.001)</div>
+        </div>
+
+        <!-- Contenu Nexo -->
+        <div id="nexo-content" class="tab-content active">
+            <h3>📝 Message Nexo (JSON)</h3>
+            <p>Modifiez librement la structure pour tester la validation XSD.</p>
+            <textarea id="nexo-json">{
+  "messageHeader": {
+    "protocolVersion": "1.0",
+    "messageClass": "Service",
+    "messageCategory": "Payment",
+    "messageType": "SaleRequest",
+    "serviceId": "NexoSimulator",
+    "timestamp": "2026-05-06T14:30:00Z"
+  },
+  "saleRequest": {
+    "saleTransactionID": "TXN-TEST-001",
+    "saleToAcquirerData": {
+      "merchantID": "MERCH-TEST",
+      "terminalID": "TERM-01",
+      "acquirerID": "ACQ-SIM"
+    },
+    "paymentTransaction": {
+      "amountsReq": {
+        "currency": "EUR",
+        "requestedAmount": 25.50
+      },
+      "paymentData": {
+        "cardNumber": "4111111111111111",
+        "expiryDate": "12/28",
+        "cardholderName": "MOHAMMAD OLWAN",
+        "cardVerificationValue": "123"
+      }
+    }
+  }
+}</textarea>
+            <button type="button" onclick="sendNexoRequest()"> Envoyer & Valider</button>
+        </div>
+
+        <!-- Contenu ISO 20022 -->
+        <div id="iso-content" class="tab-content">
+            <h3> Message ISO 20022 (JSON)</h3>
+            <p>Modifiez librement la structure pour tester la validation XSD.</p>
+            <textarea id="iso-json">{
+  "CstmrCdtTrfInitn": {
+    "GrpHdr": {
+      "MsgId": "MSG-ISO-SIM",
+      "CreDtTm": "2026-05-06T10:00:00",
+      "NbOfTxs": "1",
+      "CtrlSum": "100.00",
+      "InitgPty": { "Nm": "Test User" }
+    },
+    "PmtInf": {
+      "PmtInfId": "PMT-SIM",
+      "PmtMtd": "TRF",
+      "NbOfTxs": "1",
+      "CtrlSum": "100.00",
+      "Dbtr": { "Nm": "Test User" },
+      "DbtrAcct": { "Id": { "IBAN": "FR7630006000011234567890189" } },
+      "CdtTrfTxInf": {
+        "PmtId": { "InstrId": "INST-01", "EndToEndId": "E2E-01" },
+        "Amt": { "InstdAmt": { "@Ccy": "EUR", "#text": "100.00" } },
+        "Cdtr": { "Nm": "Beneficiary" },
+        "CdtrAcct": { "Id": { "IBAN": "FR7630006000011234567890188" } }
+      }
+    }
+  }
+}</textarea>
+            <button type="button" onclick="sendIsoRequest()"> Envoyer & Valider</button>
+        </div>
+
+        <!-- Zone d'affichage de la réponse -->
+        <div id="response-display" class="response-box">En attente de la requête...</div>
+    </div>
+
+    <script>
+        // Gestion du changement d'onglets
+        window.switchTab = function(element, tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById(tabName + '-content').classList.add('active');
+        };
+
+        // Envoi de la requête Nexo
+        async function sendNexoRequest() {
+            await sendJsonRequest('/api/nexo/sale', 'nexo-json');
+        }
+
+        // Envoi de la requête ISO 20022
+        async function sendIsoRequest() {
+            await sendJsonRequest('/api/iso20022/pain001', 'iso-json');
+        }
+
+        // Fonction générique de validation et d'envoi
+        async function sendJsonRequest(url, textareaId) {
+            const responseBox = document.getElementById('response-display');
+            const rawJson = document.getElementById(textareaId).value;
+            
+            responseBox.style.display = 'block';
+            responseBox.style.color = '#00ff00';
+            responseBox.textContent = ' Envoi et validation XSD en cours...';
+
+            try {
+                // Vérification locale de la syntaxe JSON avant envoi
+                const payload = JSON.parse(rawJson);
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    responseBox.textContent = `✅ Succès (200 OK)\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    responseBox.style.color = '#ff6b6b';
+                    responseBox.textContent = `❌ Rejet XSD (${response.status})\n${JSON.stringify(result, null, 2)}`;
+                }
+            } catch (error) {
+                responseBox.style.color = '#ff6b6b';
+                responseBox.textContent = `🔴 Syntaxe JSON invalide: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
