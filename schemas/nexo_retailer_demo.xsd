@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Profil pédagogique privé. Ce fichier n'est pas le XSD officiel NEXO 3.1. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="SaleToPOIRequest">
+    <xs:complexType><xs:sequence>
+      <xs:element name="MessageHeader">
+        <xs:complexType>
+          <xs:attribute name="ProtocolVersion" type="xs:string" use="required" fixed="3.1"/>
+          <xs:attribute name="MessageClass" type="xs:string" use="required" fixed="Service"/>
+          <xs:attribute name="MessageCategory" type="Category" use="required"/>
+          <xs:attribute name="MessageType" type="xs:string" use="required" fixed="Request"/>
+          <xs:attribute name="ServiceID" type="ServiceID" use="required"/>
+          <xs:attribute name="SaleID" type="DemoID" use="required"/>
+          <xs:attribute name="POIID" type="DemoID" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:choice>
+        <xs:element name="PaymentRequest" type="PaymentRequest"/>
+        <xs:element name="TransactionStatusRequest" type="StatusRequest"/>
+        <xs:element name="AbortRequest" type="AbortRequest"/>
+        <xs:element name="ReversalRequest" type="ReversalRequest"/>
+      </xs:choice>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:simpleType name="Category"><xs:restriction base="xs:string">
+    <xs:enumeration value="Payment"/><xs:enumeration value="TransactionStatus"/>
+    <xs:enumeration value="Abort"/><xs:enumeration value="Reversal"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="ServiceID"><xs:restriction base="xs:string">
+    <xs:pattern value="[A-Za-z0-9-]{1,10}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="DemoID"><xs:restriction base="xs:string">
+    <xs:pattern value="DEMO-[A-Z0-9-]{1,24}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="SaleTxnID"><xs:restriction base="xs:string">
+    <xs:pattern value="TX-[A-Z0-9-]{1,30}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="POITxnID"><xs:restriction base="xs:string">
+    <xs:pattern value="POI-[0-9a-f]{32}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Currency"><xs:restriction base="xs:string">
+    <xs:pattern value="[A-Z]{3}"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Reason"><xs:restriction base="xs:string">
+    <xs:enumeration value="MerchantCancel"/><xs:enumeration value="Refund"/>
+  </xs:restriction></xs:simpleType>
+  <xs:complexType name="PaymentRequest"><xs:sequence>
+    <xs:element name="SaleData"><xs:complexType><xs:sequence>
+      <xs:element name="SaleTransactionID"><xs:complexType>
+        <xs:attribute name="TransactionID" type="SaleTxnID" use="required"/>
+        <xs:attribute name="TimeStamp" type="xs:dateTime" use="required"/>
+      </xs:complexType></xs:element>
+    </xs:sequence></xs:complexType></xs:element>
+    <xs:element name="PaymentTransaction"><xs:complexType><xs:sequence>
+      <xs:element name="AmountsReq"><xs:complexType>
+        <xs:attribute name="Currency" type="Currency" use="required"/>
+        <xs:attribute name="RequestedAmount" type="xs:decimal" use="required"/>
+      </xs:complexType></xs:element>
+    </xs:sequence></xs:complexType></xs:element>
+    <xs:element name="PaymentData"><xs:complexType>
+      <xs:attribute name="PaymentType" type="xs:string" use="required" fixed="Normal"/>
+    </xs:complexType></xs:element>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="MessageReference">
+    <xs:attribute name="MessageCategory" type="xs:string" use="required" fixed="Payment"/>
+    <xs:attribute name="ServiceID" type="ServiceID" use="required"/>
+    <xs:attribute name="SaleID" type="DemoID" use="required"/>
+    <xs:attribute name="POIID" type="DemoID" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="StatusRequest"><xs:sequence>
+    <xs:element name="MessageReference" type="MessageReference"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="AbortRequest"><xs:sequence>
+    <xs:element name="MessageReference" type="MessageReference"/>
+    <xs:element name="AbortReason" type="xs:string" fixed="CashierCancel"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="ReversalRequest"><xs:sequence>
+    <xs:element name="OriginalPOITransaction"><xs:complexType><xs:sequence>
+      <xs:element name="POITransactionID"><xs:complexType>
+        <xs:attribute name="TransactionID" type="POITxnID" use="required"/>
+      </xs:complexType></xs:element>
+    </xs:sequence></xs:complexType></xs:element>
+    <xs:element name="ReversalReason" type="Reason"/>
+    <xs:element name="ReversedAmount" type="xs:decimal" minOccurs="0"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>

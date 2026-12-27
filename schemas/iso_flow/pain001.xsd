@@ -1,0 +1,118 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:nexosimulator:demo:iso20022:pain.001.001.09" elementFormDefault="qualified">
+  <!--Profil XSD pédagogique privé ; non officiel ISO 20022.-->
+  <xs:element name="Document">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="CstmrCdtTrfInitn" minOccurs="1" maxOccurs="1">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="GrpHdr" minOccurs="1" maxOccurs="1">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="MsgId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                    <xs:element name="CreDtTm" minOccurs="1" maxOccurs="1" type="xs:dateTime"/>
+                    <xs:element name="NbOfTxs" minOccurs="1" maxOccurs="1" type="xs:positiveInteger"/>
+                    <xs:element name="CtrlSum" minOccurs="1" maxOccurs="1" type="xs:decimal"/>
+                    <xs:element name="InitgPty" minOccurs="1" maxOccurs="1">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Nm" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="PmtInf" minOccurs="1" maxOccurs="20">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="PmtInfId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                    <xs:element name="PmtMtd" minOccurs="1" maxOccurs="1">
+                      <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                          <xs:enumeration value="TRF"/>
+                        </xs:restriction>
+                      </xs:simpleType>
+                    </xs:element>
+                    <xs:element name="NbOfTxs" minOccurs="1" maxOccurs="1" type="xs:positiveInteger"/>
+                    <xs:element name="CtrlSum" minOccurs="1" maxOccurs="1" type="xs:decimal"/>
+                    <xs:element name="Dbtr" minOccurs="1" maxOccurs="1">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Nm" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="DbtrAcct" minOccurs="1" maxOccurs="1">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Id" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="IBAN" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="CdtTrfTxInf" minOccurs="1" maxOccurs="50">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="PmtId" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="InstrId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                                <xs:element name="EndToEndId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="Amt" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="InstdAmt" minOccurs="1" maxOccurs="1">
+                                  <xs:complexType>
+                                    <xs:simpleContent>
+                                      <xs:extension base="xs:decimal">
+                                        <xs:attribute name="Ccy" type="xs:string" use="required" fixed="EUR"/>
+                                      </xs:extension>
+                                    </xs:simpleContent>
+                                  </xs:complexType>
+                                </xs:element>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="Cdtr" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="Nm" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="CdtrAcct" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="Id" minOccurs="1" maxOccurs="1">
+                                  <xs:complexType>
+                                    <xs:sequence>
+                                      <xs:element name="IBAN" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                                    </xs:sequence>
+                                  </xs:complexType>
+                                </xs:element>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
