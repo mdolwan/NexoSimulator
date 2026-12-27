@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Schéma XSD simplifié pour ISO 20022 pain.001.001.03 (Customer Credit Transfer) -->
+<!-- Profil XSD simplifié inspiré de pain.001 ; non officiel ISO 20022 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
 
   <!-- Élément racine : Document -->
@@ -15,7 +15,7 @@
   <xs:complexType name="CustomerCreditTransferInitiation">
     <xs:sequence>
       <xs:element name="GrpHdr" type="GroupHeader"/>
-      <xs:element name="PmtInf" type="PaymentInformation"/>
+      <xs:element name="PmtInf" type="PaymentInformation" maxOccurs="20"/>
     </xs:sequence>
   </xs:complexType>
 
@@ -23,7 +23,7 @@
   <xs:complexType name="GroupHeader">
     <xs:sequence>
       <xs:element name="MsgId" type="xs:string"/>
-      <xs:element name="CreDtTm" type="xs:string"/>
+      <xs:element name="CreDtTm" type="xs:dateTime"/>
       <xs:element name="NbOfTxs" type="xs:integer"/>
       <xs:element name="CtrlSum" type="xs:decimal"/>
       <xs:element name="InitgPty" type="PartyIdentification"/>
@@ -46,7 +46,7 @@
       <xs:element name="CtrlSum" type="xs:decimal"/>
       <xs:element name="Dbtr" type="PartyIdentification"/>
       <xs:element name="DbtrAcct" type="CashAccount"/>
-      <xs:element name="CdtTrfTxInf" type="CreditTransferTransactionInformation"/>
+      <xs:element name="CdtTrfTxInf" type="CreditTransferTransactionInformation" maxOccurs="100"/>
     </xs:sequence>
   </xs:complexType>
 

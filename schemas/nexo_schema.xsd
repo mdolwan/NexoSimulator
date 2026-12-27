@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Schéma XSD mis à jour pour inclure le code de sécurité (CVV/CVC) -->
+<!-- Schéma XSD privé de démonstration ; non officiel NEXO -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
 
   <!-- Élément racine : SaleRequest -->
@@ -20,7 +20,7 @@
       <xs:element name="messageCategory" type="xs:string"/>
       <xs:element name="messageType" type="xs:string"/>
       <xs:element name="serviceId" type="xs:string"/>
-      <xs:element name="timestamp" type="xs:string"/>
+      <xs:element name="timestamp" type="xs:dateTime"/>
     </xs:sequence>
   </xs:complexType>
 
@@ -58,13 +58,13 @@
     </xs:sequence>
   </xs:complexType>
 
-  <!-- Structure des données de carte (Ajout du CVV sécurisé) -->
+  <!-- Structure des données de carte fictive -->
   <xs:complexType name="PaymentDataType">
     <xs:sequence>
       <xs:element name="cardNumber" type="xs:string"/>
       <xs:element name="expiryDate" type="xs:string"/>
       <xs:element name="cardholderName" type="xs:string"/>
-      <!-- Code CVV/CVC : Chaîne stricte, jamais stockée dans les logs -->
+      <!-- Code de test : validation métier en dehors du XSD -->
       <xs:element name="cardVerificationValue" type="xs:string"/>
     </xs:sequence>
   </xs:complexType>

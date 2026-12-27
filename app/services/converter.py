@@ -1,36 +1,52 @@
-# app/services/converter.py
-import xml.etree.ElementTree as ET
-from typing import Dict, Any
+"""Convertisseur JSON -> XML. L'ordre est fourni par les modèles de contrat."""
+import re
+from decimal import Decimal
+from typing import Any
+from xml.etree import ElementTree as ET
 
-def json_to_xml(data: Dict[str, Any], root_tag: str = "Request") -> str:
-    """
-    Convertit un dictionnaire JSON en chaîne XML valide.
-    Gère les attributs (@), le contenu texte (#text/#value) et les éléments enfants.
-    """
-    def _build(parent: ET.Element, content: Any, tag: str):
-        if isinstance(content, dict):
-            elem = ET.SubElement(parent, tag)
-            
-            # Extraction du contenu texte principal
-            text_val = content.get('#text') or content.get('#value')
-            if text_val is not None:
-                elem.text = str(text_val)
-            
-            # Parcours des autres clés pour attributs ou enfants
-            for k, v in content.items():
-                if k.startswith('@'):
-                    # Transformation en attribut XML (ex: @Ccy -> Ccy="EUR")
-                    elem.set(k[1:], str(v))
-                elif k not in ['#text', '#value']:
-                    _build(elem, v, k)
-        elif isinstance(content, list):
+XML_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*\Z")
+
+def _name(value: str) -> str:
+    if not isinstance(value, str) or not XML_NAME.fullmatch(value):
+        raise ValueError("Nom XML invalide")
+    return value
+
+def _scalar(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, Decimal):
+        if not value.is_finite() or abs(value.adjusted()) > 100:
+            raise ValueError("Nombre XML invalide")
+        return format(value, "f")
+    if isinstance(value, (str, int, float)):
+        return str(value)
+    raise ValueError("Valeur XML invalide")
+
+def json_to_xml(data: dict[str, Any], root_tag: str = "Request") -> str:
+    if not isinstance(data, dict):
+        raise ValueError("Objet JSON attendu")
+    def build(parent, tag, content):
+        tag = _name(tag)
+        if isinstance(content, list):
             for item in content:
-                _build(parent, item, tag)
+                if isinstance(item, list):
+                    raise ValueError("Liste imbriquée invalide")
+                build(parent, tag, item)
+            return
+        elem = ET.SubElement(parent, tag)
+        if isinstance(content, dict):
+            if "#text" in content and "#value" in content:
+                raise ValueError("Deux valeurs texte concurrentes")
+            for key, value in content.items():
+                if key in {"#text", "#value"}:
+                    elem.text = _scalar(value)
+                elif key.startswith("@"):
+                    elem.set(_name(key[1:]), _scalar(value))
+                else:
+                    build(elem, key, value)
         else:
-            ET.SubElement(parent, tag).text = str(content)
-
-    root = ET.Element(root_tag)
+            elem.text = _scalar(content)
+    root = ET.Element(_name(root_tag))
     for key, value in data.items():
-        _build(root, value, key)
-        
+        build(root, key, value)
     return ET.tostring(root, encoding="unicode")

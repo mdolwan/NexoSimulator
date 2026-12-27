@@ -1,44 +1,102 @@
-<!-- templates/index.html -->
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Validateur de Messages Nexo & ISO20022</title>
-    <style>
-        /* Styles CSS intégrés pour une interface de validation technique */
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; }
-        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; text-align: center; }
-        .status-bar { background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 4px; margin-bottom: 20px; text-align: center; }
-        textarea { width: 100%; height: 220px; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 13px; direction: ltr; text-align: left; }
-        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        button:hover { background-color: #2980b9; }
-        .response-box { margin-top: 20px; background: #2d3436; color: #00ff00; padding: 15px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; min-height: 120px; display: none; }
-        .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #ddd; }
-        .tab { padding: 10px 20px; cursor: pointer; font-weight: bold; user-select: none; }
-        .tab.active { border-bottom: 2px solid #3498db; color: #3498db; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-    </style>
+    <meta name="description" content="NexoSimulator, simulateur local de flux de paiement et de tests.">
+    <title>NexoSimulator — Console monétique</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-
-    <div class="container">
-        <h1>🏦 Validateur de Messages Nexo & ISO20022</h1>
-        <p style="text-align: center; color: #7f8c8d;">Projet de Portfolio - Mohammad OLWAN</p>
-        <div class="status-bar">✅ Validation XSD Stricte & Conformité PCI-DSS</div>
-
-        <!-- Onglets de navigation -->
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab(this, 'nexo')">Nexo POS (Sale)</div>
-            <div class="tab" onclick="switchTab(this, 'iso')">ISO 20022 (Pain.001)</div>
+<a class="skip-link" href="#main-content">Aller au contenu</a>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+        <a class="brand" href="#dashboard" aria-label="NexoSimulator, tableau de bord">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div><strong>Nexo<span>Simulator</span></strong><small>Console monétique</small></div>
+        </a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="app-navigation" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
+        <nav id="app-navigation">
+            <div class="nav-group">
+                <p>Supervision</p>
+                <button class="tab active" id="dashboard-tab" data-page="dashboard" data-title="Tableau de bord" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Tableau de bord</button>
+                <button class="tab" id="storage-tab" data-page="storage" data-title="Historique &amp; audit"><span class="nav-icon" aria-hidden="true">▤</span>Historique &amp; audit</button>
+            </div>
+            <div class="nav-group">
+                <p>Simulateurs</p>
+                <button class="tab" id="retailer-tab" data-page="retailer" data-title="NEXO Retailer"><span class="nav-icon" aria-hidden="true">▰</span>NEXO Retailer</button>
+                <button class="tab" id="flow-tab" data-page="flow" data-title="Cycle ISO 20022"><span class="nav-icon" aria-hidden="true">⇄</span>Cycle ISO 20022</button>
+            </div>
+            <div class="nav-group">
+                <p>Validation &amp; qualité</p>
+                <button class="tab" id="nexo-tab" data-page="nexo" data-title="Validation NEXO"><span class="nav-icon" aria-hidden="true">◇</span>Validation NEXO</button>
+                <button class="tab" id="iso-tab" data-page="iso" data-title="Validation ISO"><span class="nav-icon" aria-hidden="true">◇</span>Validation ISO</button>
+                <button class="tab" id="scenario-tab" data-page="scenario" data-title="Campagnes de test"><span class="nav-icon" aria-hidden="true">✓</span>Campagnes de test</button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-env"><span class="environment-dot"></span>Simulation locale</div>
+            <p>Profils privés · données fictives</p>
+            <small>Version {{ version }}</small>
         </div>
+    </aside>
+    <div class="app-main">
+        <header class="topbar">
+            <div class="breadcrumb"><span>Console</span><span aria-hidden="true">/</span><strong id="current-page">Tableau de bord</strong></div>
+            <div class="topbar-actions">
+                <div id="service-status" class="service-status{% if not ready %} degraded{% endif %}" role="status" title="{{ status }}"><span aria-hidden="true" class="service-dot"></span><span id="service-status-text">{{ status }}</span></div>
+                <a class="docs-link" href="/docs" target="_blank" rel="noopener">API / Swagger <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
+        <main class="main-content" id="main-content" tabindex="-1">
+            <div class="safety-notice"><strong>Environnement de démonstration.</strong> Aucun paiement réel. N’utilisez jamais de PAN, CVV ou coordonnées bancaires réels.</div>
+            <noscript><p class="error-banner">JavaScript est requis pour utiliser la console interactive. L’API reste accessible via Swagger.</p></noscript>
+        <section id="dashboard-content" class="tab-content active">
+            <header class="page-heading dashboard-heading">
+                <div><h1>Tableau de bord</h1><p>Activité, états de traitement et soldes des comptes fictifs.</p></div>
+                <button type="button" class="secondary-btn compact-btn" id="dashboard-refresh"><span aria-hidden="true">↻</span> Actualiser</button>
+            </header>
+            <div id="dashboard-status" class="dashboard-status" role="status" aria-live="polite">Chargement des données…</div>
+            <div id="dashboard-body" hidden>
+                <div class="kpi-grid">
+                    <article class="kpi-card"><div class="kpi-top"><span>Paiements Retailer</span><span class="kpi-icon kpi-blue" aria-hidden="true">▰</span></div><strong id="dash-payments">—</strong><small id="dash-payments-detail">Enregistrés</small></article>
+                    <article class="kpi-card"><div class="kpi-top"><span>Virements ISO 20022</span><span class="kpi-icon kpi-violet" aria-hidden="true">⇄</span></div><strong id="dash-transfers">—</strong><small id="dash-transfers-detail">Transactions enregistrées</small></article>
+                    <article class="kpi-card"><div class="kpi-top"><span>Montant ISO réglé</span><span class="kpi-icon kpi-green" aria-hidden="true">€</span></div><strong id="dash-settled">—</strong><small id="dash-settled-detail">Cumul en EUR</small></article>
+                    <article class="kpi-card"><div class="kpi-top"><span>Écritures comptables</span><span class="kpi-icon kpi-amber" aria-hidden="true">▤</span></div><strong id="dash-ledger">—</strong><small>Débits et crédits ISO</small></article>
+                </div>
+                <div class="dashboard-grid">
+                    <article class="panel activity-panel">
+                        <div class="panel-heading"><div><h2>Activité quotidienne</h2><p class="muted compact">Nouvelles opérations enregistrées (UTC)</p></div><label class="sr-only" for="dashboard-period">Période</label><select class="period-select" id="dashboard-period"><option value="7">7 jours</option><option value="30">30 jours</option></select></div>
+                        <div class="chart-legend"><span><i class="swatch blue"></i>Paiements Retailer</span><span><i class="swatch violet"></i>Virements ISO</span></div>
+                        <div id="dashboard-chart" class="activity-chart" aria-label="Activité quotidienne des paiements et virements"></div>
+                        <details class="chart-data"><summary>Consulter les valeurs</summary><div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Date UTC</th><th>Paiements</th><th>Virements</th></tr></thead><tbody id="dashboard-activity-table"></tbody></table></div></details>
+                    </article>
+                    <article class="panel accounts-panel">
+                        <div class="panel-heading"><div><h2>Comptes de règlement</h2><p class="muted compact">Soldes fictifs ISO 20022</p></div><span class="tag">EUR</span></div>
+                        <div id="dashboard-accounts" class="account-list"></div>
+                        <button type="button" class="text-btn" data-go="flow">Accéder aux relevés camt.053 <span aria-hidden="true">→</span></button>
+                    </article>
+                </div>
+                <div class="dashboard-grid state-grid">
+                    <article class="panel"><div class="panel-heading"><h2>États des paiements</h2><span class="tag">NEXO</span></div><div id="dashboard-retailer-states" class="state-distribution"></div></article>
+                    <article class="panel"><div class="panel-heading"><h2>États des virements</h2><span class="tag">ISO 20022</span></div><div id="dashboard-iso-states" class="state-distribution"></div><div id="dashboard-iso-amounts" class="iso-amount-detail"></div></article>
+                </div>
+                <article class="panel section-gap">
+                    <div class="panel-heading"><div><h2>Montants Retailer par devise</h2><p class="muted compact">Achats approuvés hors annulations totales · pas de conversion de devise</p></div></div>
+                    <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Devise</th><th>Paiements</th><th>Achats approuvés</th><th>Remboursés</th><th>Net simulé</th></tr></thead><tbody id="dashboard-currencies"></tbody></table></div>
+                </article>
+                <article class="panel section-gap">
+                    <div class="panel-heading"><div><h2>Opérations récentes</h2><p class="muted compact">Dernières mises à jour · montants d’origine</p></div><button type="button" class="text-btn" data-go="storage">Tout l’historique <span aria-hidden="true">→</span></button></div>
+                    <div class="storage-table-wrap"><table class="storage-table recent-table"><thead><tr><th>Protocole / Référence</th><th>État</th><th>Montant</th><th>Mise à jour</th><th>Action</th></tr></thead><tbody id="dashboard-recent"></tbody></table></div>
+                </article>
+                <article class="panel section-gap quick-panel"><div><h2>Simuler une opération</h2><p class="muted compact">Les nouveaux résultats apparaîtront ici après actualisation.</p></div><div class="quick-actions"><button type="button" data-go="retailer">Simuler un paiement</button><button type="button" class="secondary-btn" data-go="flow">Simuler un virement</button><button type="button" class="secondary-btn" data-go="scenario">Campagne de test</button></div></article>
+            </div>
+        </section>
 
         <!-- Contenu Nexo -->
-        <div id="nexo-content" class="tab-content active">
-            <h3>📝 Message Nexo (JSON)</h3>
-            <p>Modifiez librement la structure pour tester la validation XSD.</p>
+        <div id="nexo-content" class="tab-content">
+            <header class="page-heading"><div><h1>Validation NEXO</h1><p>Vérifiez la structure et les règles du message SaleRequest.</p></div></header>
+            <div class="workspace-grid"><div class="panel editor-panel"><h2>Requête JSON</h2><p class="muted">Exemple fictif, modifiable avant validation.</p>
             <textarea id="nexo-json">{
   "messageHeader": {
     "protocolVersion": "1.0",
@@ -63,19 +121,66 @@
       "paymentData": {
         "cardNumber": "4111111111111111",
         "expiryDate": "12/28",
-        "cardholderName": "MOHAMMAD OLWAN",
+        "cardholderName": "DEMO CARD",
         "cardVerificationValue": "123"
       }
     }
   }
 }</textarea>
-            <button type="button" onclick="sendNexoRequest()"> Envoyer & Valider</button>
+            <button type="button" id="nexo-send">Envoyer et valider</button></div>
+            <div class="panel console-panel"><h2>Réponse de validation</h2><pre id="nexo-response" class="response-box" role="status" aria-live="polite">En attente de la requête…</pre></div></div>
+        </div>
+
+        <!-- Profil Retailer pédagogique -->
+        <div id="retailer-content" class="tab-content">
+            <header class="page-heading"><div><h1>NEXO Retailer</h1><p>Paiement, interrogation de statut, annulation et remboursement.</p></div><span class="tag">Retailer 3.1 · Profil privé</span></header>
+            <div class="workspace-grid"><div class="panel editor-panel">
+            <h2>Configurer l’opération</h2>
+            <div class="retailer-controls">
+                <label for="retailer-operation">Opération
+                    <select id="retailer-operation">
+                        <option value="payment">Paiement</option>
+                        <option value="status">Statut de la transaction</option>
+                        <option value="abort">Abandon (en cours)</option>
+                        <option value="cancel">Annulation totale (reversal)</option>
+                        <option value="refund">Remboursement référencé</option>
+                    </select>
+                </label>
+                <label for="retailer-scenario">Scénario de paiement
+                    <select id="retailer-scenario">
+                        <option value="approved">Accepté</option>
+                        <option value="declined">Refusé</option>
+                        <option value="insufficient_funds">Fonds insuffisants</option>
+                        <option value="pending">En cours (Busy)</option>
+                        <option value="timeout_after_approval">Réponse perdue après accord</option>
+                    </select>
+                </label>
+            </div>
+            <div class="retailer-controls" id="retailer-money-controls">
+                <label for="retailer-amount"><span id="retailer-amount-label">Montant de l’achat</span>
+                    <input type="text" inputmode="decimal" id="retailer-amount" value="25.50" maxlength="24" autocomplete="off">
+                </label>
+                <label for="retailer-currency">Devise
+                    <select id="retailer-currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>CAD</option><option>JPY</option></select>
+                </label>
+            </div>
+            <p class="muted compact" id="retailer-money-hint">Générez un nouveau JSON après modification du montant ou de la devise. Le serveur vérifie la précision et les montants.</p>
+            <div class="retailer-state" id="retailer-reference" role="status">Aucune transaction de référence.</div>
+            <label for="retailer-json">Requête JSON</label>
+            <textarea id="retailer-json" spellcheck="false"></textarea>
+            <div class="retailer-actions">
+                <button type="button" class="secondary-btn" id="retailer-example">Générer le JSON (nouveau ServiceID)</button>
+                <button type="button" id="retailer-send">Envoyer la requête</button>
+            </div>
+            <p class="retailer-note">Renvoyer le même JSON et le même scénario teste l’idempotence. Après un timeout, interrogez le statut avant une nouvelle vente.</p>
+            </div><div class="panel console-panel"><h2>Réponse et état métier</h2><p class="muted">HTTP 200 ne signifie pas nécessairement paiement accepté.</p>
+            <pre id="retailer-response" class="response-box" role="status" aria-live="polite">En attente de la requête…</pre></div></div>
         </div>
 
         <!-- Contenu ISO 20022 -->
         <div id="iso-content" class="tab-content">
-            <h3> Message ISO 20022 (JSON)</h3>
-            <p>Modifiez librement la structure pour tester la validation XSD.</p>
+            <header class="page-heading"><div><h1>Validation ISO 20022</h1><p>Vérifiez un message pain.001 sans créer de cycle bancaire.</p></div></header>
+            <div class="workspace-grid"><div class="panel editor-panel"><h2>Requête JSON</h2><p class="muted">Exemple fictif, modifiable avant validation.</p>
             <textarea id="iso-json">{
   "CstmrCdtTrfInitn": {
     "GrpHdr": {
@@ -91,73 +196,153 @@
       "NbOfTxs": "1",
       "CtrlSum": "100.00",
       "Dbtr": { "Nm": "Test User" },
-      "DbtrAcct": { "Id": { "IBAN": "FR7630006000011234567890189" } },
+      "DbtrAcct": { "Id": { "IBAN": "FR9200000000000000000000100" } },
       "CdtTrfTxInf": {
         "PmtId": { "InstrId": "INST-01", "EndToEndId": "E2E-01" },
         "Amt": { "InstdAmt": { "@Ccy": "EUR", "#text": "100.00" } },
         "Cdtr": { "Nm": "Beneficiary" },
-        "CdtrAcct": { "Id": { "IBAN": "FR7630006000011234567890188" } }
+        "CdtrAcct": { "Id": { "IBAN": "FR1100000000000000000000200" } }
       }
     }
   }
 }</textarea>
-            <button type="button" onclick="sendIsoRequest()"> Envoyer & Valider</button>
+            <button type="button" id="iso-send">Envoyer et valider</button></div>
+            <div class="panel console-panel"><h2>Réponse de validation</h2><pre id="iso-response" class="response-box" role="status" aria-live="polite">En attente de la requête…</pre></div></div>
         </div>
 
-        <!-- Zone d'affichage de la réponse -->
-        <div id="response-display" class="response-box">En attente de la requête...</div>
+        <section id="flow-content" class="tab-content">
+            <header class="page-heading"><div><h1>Cycle bancaire ISO 20022</h1><p>Initiez, transmettez et réglez des virements fictifs en EUR.</p></div><span class="tag">Profil privé</span></header>
+            <div class="panel"><h2>Instruction de virement</h2>
+            <div class="retailer-controls">
+                <label for="flow-example-type">Exemple
+                    <select id="flow-example-type">
+                        <option value="single">1 virement — 100 EUR</option>
+                        <option value="multiple">2 virements — 100 + 50 EUR</option>
+                        <option value="insufficient">1 virement — 1 200 EUR</option>
+                    </select>
+                </label>
+                <label for="flow-scenario">Décision initiale de la banque
+                    <select id="flow-scenario">
+                        <option value="accept">Acceptation du lot</option>
+                        <option value="reject_at_bank">Rejet du lot</option>
+                    </select>
+                </label>
+            </div>
+            <label for="flow-json">Requête pain.001 (JSON du profil démo)</label>
+            <textarea id="flow-json" spellcheck="false"></textarea>
+            <div class="retailer-actions">
+                <button id="flow-new" type="button" class="secondary-btn">Nouvel exemple (nouveaux identifiants)</button>
+                <button id="flow-submit" type="button">1 · Soumettre pain.001</button>
+            </div>
+            </div><div class="panel section-gap"><h2>Suivi du règlement</h2>
+            <div class="flow-status" id="flow-status" role="status" aria-live="polite">Aucun cycle actif.</div>
+            <div class="flow-summary">
+                <div><span>Montant demandé</span><strong id="flow-requested">—</strong></div>
+                <div><span>Montant réglé</span><strong id="flow-settled">—</strong></div>
+                <div><span>Montant rejeté</span><strong id="flow-rejected">—</strong></div>
+                <div><span>Montant non finalisé</span><strong id="flow-open">—</strong></div>
+            </div>
+            <div class="flow-action-grid">
+                <button type="button" id="flow-dispatch" disabled>2 · Émettre pacs.008</button>
+                <button type="button" id="flow-settle" disabled>3 · Simuler règlement</button>
+                <button type="button" id="flow-reject" class="secondary-btn" disabled>Rejeter interbancaire</button>
+                <button type="button" id="flow-partial" class="secondary-btn" disabled>Règlement partiel</button>
+                <button type="button" id="flow-refresh" class="secondary-btn" disabled>Actualiser le statut</button>
+            </div>
+            <div id="flow-error" class="flow-error" role="alert"></div></div><div class="panel section-gap"><h2>Documents et relevés</h2><h3>Rapport de compte (camt.053)</h3>
+            <div class="retailer-actions">
+                <button type="button" id="flow-statement-a" class="secondary-btn">Compte A · relevé</button>
+                <button type="button" id="flow-statement-b" class="secondary-btn">Compte B · relevé</button>
+            </div>
+            <div class="retailer-state" id="flow-statement-summary">Soldes initiaux fictifs : A = 1 000 EUR, B = 500 EUR.</div>
+            <div class="retailer-controls">
+                <label for="flow-document">Messages générés et validés
+                    <select id="flow-document" disabled></select>
+                </label>
+                <label for="flow-format">Format
+                    <select id="flow-format"><option value="xml">XML</option><option value="json">JSON</option></select>
+                </label>
+            </div>
+            <div id="flow-document-meta" class="retailer-note"></div>
+            <textarea id="flow-output" readonly aria-label="Message généré"></textarea>
+            <button type="button" class="secondary-btn" id="flow-download" disabled>Télécharger le document XML</button>
+            </div>
+        </section>
+
+        <section id="storage-content" class="tab-content">
+            <header class="page-heading"><div><h1>Historique &amp; audit</h1><p>Retrouvez les opérations persistées et les événements techniques.</p></div><button type="button" class="secondary-btn compact-btn" id="storage-refresh">Actualiser</button></header>
+            <div class="panel">
+            <div id="storage-status" class="retailer-state" role="status" aria-live="polite">En attente de lecture.</div>
+            <div id="storage-counts" class="flow-summary"></div>
+            <h3>Soldes des comptes fictifs</h3>
+            <div id="storage-accounts" class="flow-summary"></div>
+            </div><div class="panel section-gap"><h2>20 derniers paiements Retailer</h2>
+            <div class="storage-table-wrap"><table class="storage-table">
+              <thead><tr><th>Référence / ServiceID</th><th>État</th><th>Achat</th><th>Remboursé</th><th>Reprise</th></tr></thead>
+              <tbody id="storage-nexo"></tbody>
+            </table></div>
+            </div><div class="panel section-gap"><h2>20 derniers cycles ISO 20022</h2>
+            <div class="storage-table-wrap"><table class="storage-table">
+              <thead><tr><th>MsgId</th><th>État</th><th>Montant demandé</th><th>Reprise</th></tr></thead>
+              <tbody id="storage-iso"></tbody>
+            </table></div>
+            </div><div class="panel section-gap"><h2>20 derniers événements d’audit</h2>
+            <div class="storage-table-wrap"><table class="storage-table">
+              <thead><tr><th>Date UTC</th><th>Protocole</th><th>Résultat</th><th>HTTP</th></tr></thead>
+              <tbody id="storage-audit"></tbody>
+            </table></div>
+            <p class="retailer-note">Le journal ne conserve ni les corps de requêtes de validation classique, ni les PAN/CVV. La base locale n’est pas destinée aux données réelles de paiement.</p></div>
+        </section>
+
+        <section id="scenario-content" class="tab-content">
+            <header class="page-heading"><div><h1>Campagnes de test</h1><p>Comparez les résultats attendus et constatés sans modifier la base principale.</p></div></header>
+            <div class="panel"><h2>Scénarios de test</h2>
+            <div class="scenario-info">Profil pédagogique privé · ce rapport ne délivre aucune certification bancaire, NEXO ou ISO officielle.</div>
+            <div class="scenario-toolbar">
+                <label for="scenario-protocol">Protocole
+                    <select id="scenario-protocol"><option value="ALL">Tous les protocoles</option></select>
+                </label>
+                <label for="scenario-category">Type de test
+                    <select id="scenario-category">
+                        <option value="ALL">Tous les types</option>
+                        <option value="NORMAL">Parcours normaux</option>
+                        <option value="EXCEPTION">Cas exceptionnels</option>
+                    </select>
+                </label>
+            </div>
+            <div class="scenario-select-actions">
+                <button type="button" class="secondary-btn" id="scenario-select-visible">Sélectionner les scénarios affichés</button>
+                <button type="button" class="secondary-btn" id="scenario-clear">Tout désélectionner</button>
+                <span id="scenario-selection" aria-live="polite"></span>
+            </div>
+            <div id="scenario-list" class="scenario-list" aria-label="Scénarios disponibles"></div>
+            <div class="retailer-actions">
+                <button type="button" id="scenario-run" disabled>Exécuter la sélection</button>
+                <button type="button" id="scenario-all" class="secondary-btn" disabled>Exécuter tout le catalogue</button>
+            </div>
+            <div id="scenario-status" role="status" aria-live="polite" class="retailer-state">Ouvrez cet onglet pour charger le catalogue.</div>
+            </div><div id="scenario-report" class="panel section-gap" hidden>
+                <h2>Rapport de campagne</h2>
+                <div id="scenario-meta" class="retailer-note"></div>
+                <div id="scenario-counters" class="scenario-counters"></div>
+                <div class="retailer-actions scenario-export">
+                    <button type="button" class="secondary-btn" id="scenario-export-json">Télécharger JSON</button>
+                    <button type="button" class="secondary-btn" id="scenario-export-csv">Télécharger CSV</button>
+                </div>
+                <label class="scenario-results-filter"><input type="checkbox" id="scenario-only-fail"> Afficher uniquement les scénarios en échec ou en erreur</label>
+                <div id="scenario-results"></div>
+            </div>
+        </section>
+
+        <footer class="main-footer">NexoSimulator · environnement local de démonstration</footer>
+        </main>
     </div>
-
-    <script>
-        // Gestion du changement d'onglets
-        window.switchTab = function(element, tabName) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            element.classList.add('active');
-            document.getElementById(tabName + '-content').classList.add('active');
-        };
-
-        // Envoi de la requête Nexo
-        async function sendNexoRequest() {
-            await sendJsonRequest('/api/nexo/sale', 'nexo-json');
-        }
-
-        // Envoi de la requête ISO 20022
-        async function sendIsoRequest() {
-            await sendJsonRequest('/api/iso20022/pain001', 'iso-json');
-        }
-
-        // Fonction générique de validation et d'envoi
-        async function sendJsonRequest(url, textareaId) {
-            const responseBox = document.getElementById('response-display');
-            const rawJson = document.getElementById(textareaId).value;
-            
-            responseBox.style.display = 'block';
-            responseBox.style.color = '#00ff00';
-            responseBox.textContent = ' Envoi et validation XSD en cours...';
-
-            try {
-                // Vérification locale de la syntaxe JSON avant envoi
-                const payload = JSON.parse(rawJson);
-                
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-                
-                if (response.ok) {
-                    responseBox.textContent = `✅ Succès (200 OK)\n${JSON.stringify(result, null, 2)}`;
-                } else {
-                    responseBox.style.color = '#ff6b6b';
-                    responseBox.textContent = `❌ Rejet XSD (${response.status})\n${JSON.stringify(result, null, 2)}`;
-                }
-            } catch (error) {
-                responseBox.style.color = '#ff6b6b';
-                responseBox.textContent = `🔴 Syntaxe JSON invalide: ${error.message}`;
-            }
-        }
-    </script>
+</div>
+<script src="/static/app.js"></script>
+<script src="/static/retailer.js"></script>
+<script src="/static/iso_flow.js"></script>
+<script src="/static/storage.js"></script>
+<script src="/static/scenarios.js"></script>
+<script src="/static/dashboard.js"></script>
 </body>
 </html>

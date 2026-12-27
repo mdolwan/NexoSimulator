@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:nexosimulator:demo:iso20022:camt.054.001.08" elementFormDefault="qualified">
+  <!--Profil XSD pédagogique privé ; non officiel ISO 20022.-->
+  <xs:element name="Document">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="BkToCstmrDbtCdtNtfctn" minOccurs="1" maxOccurs="1">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="GrpHdr" minOccurs="1" maxOccurs="1">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="MsgId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                    <xs:element name="CreDtTm" minOccurs="1" maxOccurs="1" type="xs:dateTime"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Ntfctn" minOccurs="1" maxOccurs="2">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Id" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                    <xs:element name="CreDtTm" minOccurs="1" maxOccurs="1" type="xs:dateTime"/>
+                    <xs:element name="Acct" minOccurs="1" maxOccurs="1">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Id" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="IBAN" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="Ntry" minOccurs="1" maxOccurs="50">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Amt" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:simpleContent>
+                                <xs:extension base="xs:decimal">
+                                  <xs:attribute name="Ccy" type="xs:string" use="required" fixed="EUR"/>
+                                </xs:extension>
+                              </xs:simpleContent>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="CdtDbtInd" minOccurs="1" maxOccurs="1">
+                            <xs:simpleType>
+                              <xs:restriction base="xs:string">
+                                <xs:enumeration value="DBIT"/>
+                                <xs:enumeration value="CRDT"/>
+                              </xs:restriction>
+                            </xs:simpleType>
+                          </xs:element>
+                          <xs:element name="Sts" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="Cd" minOccurs="1" maxOccurs="1">
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                      <xs:enumeration value="BOOK"/>
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="BookgDt" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="Dt" minOccurs="1" maxOccurs="1" type="xs:date"/>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="AcctSvcrRef" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                          <xs:element name="NtryDtls" minOccurs="1" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="TxDtls" minOccurs="1" maxOccurs="1">
+                                  <xs:complexType>
+                                    <xs:sequence>
+                                      <xs:element name="Refs" minOccurs="1" maxOccurs="1">
+                                        <xs:complexType>
+                                          <xs:sequence>
+                                            <xs:element name="EndToEndId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                                            <xs:element name="TxId" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                                            <xs:element name="UETR" minOccurs="1" maxOccurs="1" type="xs:string"/>
+                                          </xs:sequence>
+                                        </xs:complexType>
+                                      </xs:element>
+                                    </xs:sequence>
+                                  </xs:complexType>
+                                </xs:element>
+                              </xs:sequence>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

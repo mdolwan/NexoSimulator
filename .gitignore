@@ -15,3 +15,24 @@ Thumbs.db
 *.pem
 *.crt
 secrets.json
+# Tests et données locales
+.pytest_cache/
+.coverage
+htmlcov/
+*.sqlite
+*.sqlite3
+*.db
+
+# Stockage local (ne jamais versionner les données)
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Rapports locaux de campagne et fichiers de travail
+/campaign-report.json
+*.sqlite-wal
+*.sqlite-shm
