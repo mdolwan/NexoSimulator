@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="NexoSimulator, simulateur local de flux de paiement et de tests.">
     <title>NexoSimulator — Console monétique</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/style.css?v=3.0.0">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Aller au contenu</a>
@@ -24,7 +24,13 @@
             </div>
             <div class="nav-group">
                 <p>Simulateurs</p>
+                <button class="tab" id="journey-tab" data-page="journey" data-title="Parcours de paiement"><span class="nav-icon" aria-hidden="true">→</span>Parcours de paiement</button>
                 <button class="tab" id="retailer-tab" data-page="retailer" data-title="NEXO Retailer"><span class="nav-icon" aria-hidden="true">▰</span>NEXO Retailer</button>
+                <button class="tab" id="iso8583-tab" data-page="iso8583" data-title="Atelier ISO 8583"><span class="nav-icon" aria-hidden="true">▥</span>Atelier ISO 8583</button>
+                <button class="tab" id="gateway-tab" data-page="gateway" data-title="Passerelle NEXO / ISO 8583"><span class="nav-icon" aria-hidden="true">↔</span>Passerelle NEXO / ISO 8583</button>
+                <button class="tab" id="emv-tab" data-page="emv" data-title="Atelier EMV / BER-TLV"><span class="nav-icon" aria-hidden="true">▧</span>Atelier EMV / BER-TLV</button>
+                <button class="tab" id="smartcard-tab" data-page="smartcard" data-title="Atelier ISO 7816 / APDU"><span class="nav-icon" aria-hidden="true">▣</span>Atelier ISO 7816 / APDU</button>
+                <button class="tab" id="contactless-tab" data-page="contactless" data-title="Atelier ISO 14443 / NFC"><span class="nav-icon" aria-hidden="true">◉</span>Atelier ISO 14443 / NFC</button>
                 <button class="tab" id="flow-tab" data-page="flow" data-title="Cycle ISO 20022"><span class="nav-icon" aria-hidden="true">⇄</span>Cycle ISO 20022</button>
             </div>
             <div class="nav-group">
@@ -276,6 +282,8 @@
             <div id="storage-counts" class="flow-summary"></div>
             <h3>Soldes des comptes fictifs</h3>
             <div id="storage-accounts" class="flow-summary"></div>
+            <h3>Soldes des cartes ISO 8583 fictives</h3>
+            <div id="storage-iso8583-cards" class="flow-summary"></div>
             </div><div class="panel section-gap"><h2>20 derniers paiements Retailer</h2>
             <div class="storage-table-wrap"><table class="storage-table">
               <thead><tr><th>Référence / ServiceID</th><th>État</th><th>Achat</th><th>Remboursé</th><th>Reprise</th></tr></thead>
@@ -286,12 +294,14 @@
               <thead><tr><th>MsgId</th><th>État</th><th>Montant demandé</th><th>Reprise</th></tr></thead>
               <tbody id="storage-iso"></tbody>
             </table></div>
+            </div><div class="panel section-gap"><h2>20 dernières transactions ISO 8583</h2>
+            <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>RRN / carte</th><th>MTI</th><th>État</th><th>Montant</th><th>Remboursé</th><th>Origine</th><th>Reprise</th></tr></thead><tbody id="storage-iso8583"></tbody></table></div>
             </div><div class="panel section-gap"><h2>20 derniers événements d’audit</h2>
             <div class="storage-table-wrap"><table class="storage-table">
               <thead><tr><th>Date UTC</th><th>Protocole</th><th>Résultat</th><th>HTTP</th></tr></thead>
               <tbody id="storage-audit"></tbody>
             </table></div>
-            <p class="retailer-note">Le journal ne conserve ni les corps de requêtes de validation classique, ni les PAN/CVV. La base locale n’est pas destinée aux données réelles de paiement.</p></div>
+            <p class="retailer-note">Le journal technique ne conserve pas les corps de requêtes. Les messages ISO 8583 du simulateur contiennent exclusivement des PAN et données synthétiques autorisés ; aucun PAN réel, PIN ni CVV n’est accepté.</p></div>
         </section>
 
         <section id="scenario-content" class="tab-content">
@@ -334,15 +344,454 @@
             </div>
         </section>
 
+        <section id="iso8583-content" class="tab-content">
+            <header class="page-heading"><div><h1>Atelier ISO 8583</h1><p>Simuler une décision émetteur/acquéreur, puis explorer les messages ASCII du profil pédagogique. Aucun échange avec une banque.</p></div></header>
+            <div class="panel iso8583-sim-panel">
+                <div class="panel-heading"><div><h2>Simulateur acquéreur / émetteur — cycle de vie</h2><p class="muted">Les soldes et réservations sont fictifs, partagés entre les onglets du navigateur et enregistrés en SQLite ; ils restent disponibles après redémarrage.</p></div><span class="tag">SQLite persistant</span></div>
+                <div class="iso8583-kpis sim-summary"><div><span>Réseau démo</span><strong id="iso8583-sim-network">—</strong></div><div><span>Demandes traitées</span><strong id="iso8583-sim-count">—</strong></div><div><span>Plafond pédagogique</span><strong id="iso8583-sim-limit">—</strong></div></div>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Carte fictive</th><th>État</th><th>Solde comptable</th><th>Réservé</th><th>Disponible</th></tr></thead><tbody id="iso8583-sim-cards"></tbody></table></div>
+                <div class="iso8583-sim-actions section-gap"><button class="secondary-btn" type="button" id="iso8583-sim-refresh">Actualiser les soldes</button><button class="secondary-btn" type="button" id="iso8583-sim-reset" disabled>Réinitialiser la session ISO 8583</button></div>
+                <p id="iso8583-sim-state-status" role="status" class="muted">Chargement de la session…</p>
+                <div class="iso8583-sim-form section-gap">
+                    <label for="iso8583-sim-mti">Opération<select id="iso8583-sim-mti"><option value="0100">0100 — Autorisation (réservation)</option><option value="0200">0200 — Achat financier indépendant</option><option value="capture">0200 — Capture d’une autorisation</option><option value="refund">0200 — Remboursement</option><option value="0400">0400 — Annulation technique</option><option value="0420">0420 — Avis d’annulation</option><option value="expire">Expiration simulée (sans message ISO)</option><option value="0800">0800 — Gestion réseau</option></select></label>
+                    <label for="iso8583-sim-card" id="iso8583-sim-card-wrap">Carte fictive<select id="iso8583-sim-card" disabled></select></label>
+                    <label for="iso8583-sim-amount" id="iso8583-sim-amount-wrap">Montant EUR<input id="iso8583-sim-amount" type="text" inputmode="decimal" maxlength="13" autocomplete="off" value="100.00"></label>
+                    <label for="iso8583-sim-original" id="iso8583-sim-original-wrap" hidden>Transaction d’origine (RRN)<select id="iso8583-sim-original" disabled></select></label>
+                    <label for="iso8583-sim-network-code" id="iso8583-sim-network-wrap" hidden>Code réseau<select id="iso8583-sim-network-code"><option value="301">301 — Echo</option><option value="001">001 — Connexion</option><option value="002">002 — Déconnexion</option></select></label>
+                    <label for="iso8583-sim-scenario" id="iso8583-sim-scenario-wrap">Scénario<select id="iso8583-sim-scenario" disabled></select></label>
+                </div>
+                <p id="iso8583-sim-help" class="muted">0100 réserve le montant sans débiter le compte. 0200 ne consomme pas une autorisation existante.</p>
+                <div class="iso8583-sim-actions section-gap"><button type="button" id="iso8583-sim-prepare" class="secondary-btn" disabled>Préparer une nouvelle demande</button><button type="button" id="iso8583-sim-send" disabled>Envoyer au simulateur</button><button type="button" id="iso8583-sim-expire" class="secondary-btn" hidden disabled>Expirer la réservation (démo)</button></div>
+                <p class="muted">Renvoyer la même demande et le même scénario rejoue la décision sans nouvel effet. Toute modification des paramètres nécessite une nouvelle demande.</p>
+                <div class="workspace-grid section-gap iso8583-sim-io">
+                    <div class="editor-panel"><h3>Demande encodée</h3><pre id="iso8583-sim-request" class="response-box" aria-label="Demande ISO 8583">Préparez une demande…</pre></div>
+                    <div class="editor-panel"><h3>Réponse émetteur simulée</h3><pre id="iso8583-sim-response" class="response-box" aria-label="Réponse ISO 8583">Envoyez la demande…</pre></div>
+                </div>
+                <div class="panel-heading section-gap"><h3>Décision et impact</h3><span id="iso8583-sim-status" class="status-pill state-neutral" role="status">En attente</span></div>
+                <p id="iso8583-sim-impact" class="muted" aria-live="polite">Aucune décision.</p>
+                <ol class="iso8583-sim-trace" id="iso8583-sim-trace" aria-label="Parcours de la demande"></ol>
+            </div>
+            <div class="panel section-gap">
+                <div class="panel-heading"><div><h2>Cycle de vie des transactions ISO 8583</h2><p class="muted">Les autorisations et débits approuvés sont reliés par RRN et DE90. Le montant remboursable appartient au débit, pas à l’autorisation.</p></div><span class="tag">SQLite persistant</span></div>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>RRN / carte</th><th>MTI</th><th>État</th><th>Montant</th><th>Origine / capture</th><th>Réservé</th><th>Capturé</th><th>Remboursé</th><th>Remboursable</th></tr></thead><tbody id="iso8583-sim-transactions"></tbody></table></div>
+                <p id="iso8583-sim-tx-empty" class="muted">Aucune autorisation ni opération financière approuvée.</p>
+                <h3 class="section-gap">Dernières décisions et événements</h3>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Opération</th><th>RRN</th><th>Origine</th><th>MTI</th><th>Montant</th><th>DE39</th><th>Effet</th><th>Motif</th><th>Demande enregistrée</th></tr></thead><tbody id="iso8583-sim-history"></tbody></table></div>
+            </div>
+            <div class="panel iso8583-profile-panel section-gap">
+                <div class="panel-heading"><div><h2>Profil de démonstration</h2><p class="muted">MTI à 4 chiffres · bitmap hexadécimal ASCII · champs fixes, LLVAR et LLLVAR.</p></div><span class="tag">Profil privé</span></div>
+                <div class="retailer-controls"><label for="iso8583-mti">Type de message (MTI)<select id="iso8583-mti"><option value="0100">0100 — Demande d’autorisation</option></select></label><div><label>Exemple et règles</label><button type="button" class="secondary-btn" id="iso8583-example" disabled>Charger l’exemple</button></div></div>
+                <p id="iso8583-rules" class="muted" role="status">Chargement du profil…</p>
+            </div>
+            <div class="workspace-grid section-gap iso8583-workspace">
+                <div class="panel editor-panel"><h2>1. Construire depuis les champs</h2><label for="iso8583-json">Message JSON (valeurs textuelles)</label><textarea id="iso8583-json" spellcheck="false" autocomplete="off" aria-label="Champs JSON ISO 8583">{
+  "mti": "0100",
+  "fields": {}
+}</textarea><button type="button" id="iso8583-encode" disabled>Valider et encoder</button><p class="muted">La structure et les règles d’usage du profil sont contrôlées séparément. Utiliser uniquement les valeurs DEMO.</p></div>
+                <div class="panel editor-panel"><h2>2. Lire le message ASCII</h2><label for="iso8583-wire">MTI + bitmap(s) + éléments</label><textarea id="iso8583-wire" spellcheck="false" autocomplete="off" aria-label="Message ASCII ISO 8583" placeholder="Le résultat de l’encodage apparaîtra ici…"></textarea><button type="button" id="iso8583-decode" disabled>Décoder et valider</button><p class="muted">Aucun en-tête réseau, packager BCD, PIN, piste ni MAC. DE55 optionnel pour les demandes directes : données BER-TLV fictives en hex ASCII.</p></div>
+            </div>
+            <div class="panel section-gap"><div class="panel-heading"><h2>3. Résultat de validation</h2><span id="iso8583-status" role="status" class="status-pill state-neutral">En attente</span></div>
+                <pre id="iso8583-response" class="response-box" role="status" aria-live="polite">Chargez un exemple, puis encodez ou décodez le message.</pre>
+                <div id="iso8583-result" hidden class="section-gap">
+                    <div class="iso8583-kpis"><div><span>MTI</span><strong id="iso8583-result-mti">—</strong></div><div><span>Bitmap primaire</span><strong id="iso8583-primary">—</strong></div><div><span>Bitmap secondaire</span><strong id="iso8583-secondary">—</strong></div><div><span>Longueur ASCII</span><strong id="iso8583-length">—</strong></div></div>
+                    <h3>Carte des bits</h3><div id="iso8583-bits" class="iso8583-bits" aria-label="Bits du bitmap"></div><p class="muted">Bleu : bit à 1. Le bit 1 annonce un bitmap secondaire ; il ne représente pas un champ de données.</p>
+                    <h3>Éléments de données présents</h3><div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>DE</th><th>Signification</th><th>Format</th><th>Valeur fictive</th></tr></thead><tbody id="iso8583-elements"></tbody></table></div>
+                </div>
+            </div>
+            <div class="panel section-gap"><h2>Codes de réponse du profil</h2><p class="muted">Référentiel pédagogique. Dans l’atelier de validation, les réponses sont des exemples statiques. Le simulateur ci-dessus génère les décisions des messages 0110, 0210, 0410, 0430 et 0810.</p><div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Code</th><th>Signification</th></tr></thead><tbody id="iso8583-codes"></tbody></table></div></div>
+        </section>
+
+        <section id="gateway-content" class="tab-content">
+            <header class="page-heading dashboard-heading">
+                <div><h1>Passerelle NEXO / ISO 8583</h1><p>Suivre une vente, un remboursement ou une annulation de la caisse jusqu’au moteur émetteur simulé.</p></div>
+                <button type="button" class="secondary-btn compact-btn" id="gateway-refresh">Actualiser</button>
+            </header>
+            <p class="safety-notice">Profil pédagogique privé : achat direct 0200/0210, remboursement 0200/0210 lié par DE90, annulation 0400/0410. Une seule écriture financière dans le laboratoire ISO 8583 partagé. Aucun flux réel.</p>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>Session et soldes actuels</h2><span id="gateway-state" class="tag" role="status">Chargement…</span></div>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Carte fictive</th><th>État</th><th>Comptable</th><th>Réservé</th><th>Disponible</th></tr></thead><tbody id="gateway-cards"></tbody></table></div>
+                <p class="muted">Les soldes sont ceux de l’Atelier ISO 8583. Une réinitialisation de cet atelier efface aussi les correspondances de la passerelle.</p>
+            </div>
+            <div class="panel section-gap">
+                <h2>1. Demande NEXO</h2>
+                <div class="retailer-controls">
+                    <label>Opération<select id="gateway-action"><option value="payment">Payment — Achat direct</option><option value="refund">Reversal — Remboursement</option><option value="cancel">Reversal — Annulation totale</option></select></label>
+                    <label>Scénario émetteur<select id="gateway-scenario"><option value="normal">Décision selon la carte et le solde</option><option value="general_decline">Refus général (05)</option><option value="insufficient_funds">Solde insuffisant simulé (51)</option><option value="issuer_unavailable">Émetteur indisponible (91)</option><option value="system_error">Erreur système (96)</option></select></label>
+                    <label id="gateway-card-wrap">Carte fictive<select id="gateway-card"></select></label>
+                    <label id="gateway-amount-wrap">Montant EUR<input id="gateway-amount" type="text" inputmode="decimal" value="100.00" maxlength="13"></label>
+                    <label id="gateway-origin-wrap" hidden>Paiement original (POITransactionID / RRN)<select id="gateway-origin"></select></label>
+                </div>
+                <div id="gateway-emv-wrap"><label for="gateway-emv">DE55 fictif optionnel (liste BER-TLV plate en hex ASCII, uniquement pour Payment)</label><textarea id="gateway-emv" spellcheck="false" autocomplete="off" placeholder="Coller depuis Atelier EMV / BER-TLV" style="min-height:84px;height:84px"></textarea></div>
+                <button type="button" class="secondary-btn" id="gateway-prepare" disabled>Nouvelle demande NEXO</button>
+                <label class="section-gap" for="gateway-json">Requête JSON (enveloppe de transport locale et message NEXO)</label>
+                <textarea id="gateway-json" spellcheck="false" autocomplete="off" placeholder="Préparez une demande…" style="min-height:290px"></textarea>
+                <button type="button" id="gateway-send" disabled>Envoyer via la passerelle</button>
+                <p class="muted">Renvoyer le même JSON et la même session pour vérifier le rejeu. Une nouvelle demande crée un nouveau ServiceID ; ne pas la générer si vous voulez rejouer.</p>
+            </div>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>2. Décision et correspondances</h2><span class="status-pill state-neutral" id="gateway-status" role="status">En attente</span></div>
+                <div class="gateway-flow section-gap">
+                    <div><strong>Caisse / POS</strong><span>NEXO Request</span></div><i aria-hidden="true">→</i>
+                    <div><strong>Passerelle</strong><span id="gateway-mti">—</span></div><i aria-hidden="true">→</i>
+                    <div><strong>Acquéreur → Émetteur</strong><span id="gateway-de39">DE39 —</span></div><i aria-hidden="true">→</i>
+                    <div><strong>Retour POS</strong><span id="gateway-result">—</span></div>
+                </div>
+                <p id="gateway-impact" class="muted" aria-live="polite">Aucune décision.</p>
+                <div class="iso8583-kpis">
+                    <div><span>ServiceID</span><strong id="gateway-service">—</strong></div>
+                    <div><span>POITransactionID</span><strong id="gateway-poi">—</strong></div>
+                    <div><span>STAN (DE11)</span><strong id="gateway-stan">—</strong></div>
+                    <div><span>RRN (DE37)</span><strong id="gateway-rrn">—</strong></div>
+                </div>
+                <ol class="iso8583-sim-trace" id="gateway-trace" aria-label="Parcours simulé"></ol>
+                <div class="workspace-grid section-gap iso8583-sim-io">
+                    <div class="editor-panel"><h3>ISO 8583 — Demande</h3><pre id="gateway-iso-request" class="response-box">—</pre></div>
+                    <div class="editor-panel"><h3>ISO 8583 — Réponse</h3><pre id="gateway-iso-response" class="response-box">—</pre></div>
+                </div>
+                <h3 class="section-gap">NEXO — SaleToPOIResponse</h3><pre id="gateway-nexo-response" class="response-box gateway-short">—</pre>
+            </div>
+            <div class="panel section-gap">
+                <h2>3. Paiements corrélés — état actuel</h2>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>ServiceID / RRN</th><th>POITransactionID</th><th>Carte</th><th>État</th><th>Montant</th><th>Remboursé</th><th>Remboursable</th></tr></thead><tbody id="gateway-payments"></tbody></table></div>
+                <h3 class="section-gap">Dernières décisions NEXO ↔ ISO 8583</h3>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Catégorie</th><th>ServiceID</th><th>RRN</th><th>DE39</th><th>Demande enregistrée</th></tr></thead><tbody id="gateway-history"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="emv-content" class="tab-content">
+            <header class="page-heading dashboard-heading">
+                <div><h1>Atelier EMV / BER-TLV</h1><p>Explorer les données carte fictives, construire le champ DE55 et suivre sa transmission vers l’émetteur simulé.</p></div>
+                <button type="button" class="secondary-btn compact-btn" id="emv-refresh">Actualiser la session</button>
+            </header>
+            <p class="safety-notice">Laboratoire synthétique fermé. Aucun PAN, piste, PIN, clé ni cryptogramme réel ; aucun lecteur de cartes, noyau EMV ou contrôle cryptographique. Les valeurs 9F26 et 9F37 sont des exemples fixes.</p>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>1. Construire un exemple BER-TLV</h2><span class="tag">Profil privé</span></div>
+                <div class="retailer-controls">
+                    <label>Montant de l’exemple<input id="emv-amount" type="text" inputmode="decimal" value="100.00" maxlength="15"></label>
+                    <label>Devise<select id="emv-currency"><option value="978">EUR (978)</option><option value="840">USD (840)</option><option value="826">GBP (826)</option><option value="756">CHF (756)</option><option value="124">CAD (124)</option><option value="392">JPY (392)</option></select></label>
+                    <label>Structure<select id="emv-template"><option value="">Liste plate — DE55</option><option value="70">Template 70</option><option value="77">Template 77</option></select></label>
+                    <label>TVR de test<select id="emv-tvr"><option value="zero">Tous les bits à zéro</option><option value="demo_flag">Indicateur fictif non nul</option></select></label>
+                </div>
+                <button type="button" class="secondary-btn" id="emv-example">Générer le TLV</button>
+                <div class="workspace-grid section-gap emv-editors">
+                    <div class="editor-panel">
+                        <label for="emv-json">Tags et valeurs (JSON)</label><textarea id="emv-json" spellcheck="false" autocomplete="off" placeholder="Générez un exemple ou saisissez les tags autorisés…"></textarea>
+                        <button type="button" id="emv-encode">Encoder BER-TLV</button>
+                    </div>
+                    <div class="editor-panel">
+                        <label for="emv-hex">BER-TLV hexadécimal (octets)</label><textarea id="emv-hex" spellcheck="false" autocomplete="off" placeholder="Exemple : 9F0206000000010000"></textarea>
+                        <button type="button" id="emv-decode">Décoder et valider</button>
+                        <p class="muted">Longueur en octets, pas en caractères hexadécimaux. Le profil refuse les tags inconnus ou sensibles et les doublons.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>2. Lire Tag · Length · Value</h2><span id="emv-status" class="status-pill state-neutral" role="status">En attente</span></div>
+                <div class="iso8583-kpis section-gap">
+                    <div><span>Taille binaire</span><strong id="emv-byte-length">—</strong></div>
+                    <div><span>Tags primitifs</span><strong id="emv-tag-count">—</strong></div>
+                    <div><span>DE55 du profil</span><strong id="emv-ready">—</strong></div>
+                    <div><span>Cryptographie</span><strong>Non vérifiée</strong></div>
+                </div>
+                <p id="emv-detail" class="muted" aria-live="polite">Générez ou décodez un message.</p>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Offset (octet)</th><th>Tag</th><th>Length (octets)</th><th>Value (hex)</th><th>Signification</th></tr></thead><tbody id="emv-elements"></tbody></table></div>
+                <p class="muted">70 et 77 sont des templates d’apprentissage ; seule une liste plate complète est acceptée comme DE55 dans ce laboratoire.</p>
+            </div>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>3. Transmettre DE55 via ISO 8583</h2><span id="emv-session" class="tag" role="status">Session indisponible</span></div>
+                <p class="muted">Cette étape utilise les mêmes cartes fictives et le même registre SQLite que l’Atelier ISO 8583. Aucun effet avant l’envoi explicite. DE55 est transmis en hex ASCII (préfixe LLL = nombre de caractères), pas comme un packager bancaire binaire.</p>
+                <div class="retailer-controls">
+                    <label>Opération<select id="emv-mti"><option value="0100">0100 — Autorisation</option><option value="0200">0200 — Achat direct</option></select></label>
+                    <label>Carte fictive<select id="emv-card"></select></label>
+                    <label>Montant ISO 8583 en EUR<input id="emv-isoamount" type="text" inputmode="decimal" value="100.00" maxlength="13"></label>
+                    <label>Scénario émetteur<select id="emv-scenario"><option value="normal">Décision selon la carte et le solde</option><option value="general_decline">Refus général (05)</option><option value="insufficient_funds">Solde insuffisant simulé (51)</option><option value="issuer_unavailable">Émetteur indisponible (91)</option><option value="system_error">Erreur système (96)</option></select></label>
+                </div>
+                <div class="iso8583-kpis">
+                    <div><span>Solde comptable</span><strong id="emv-posted">—</strong></div>
+                    <div><span>Réservé</span><strong id="emv-reserved">—</strong></div>
+                    <div><span>Disponible</span><strong id="emv-available">—</strong></div>
+                    <div><span>Demandes traitées</span><strong id="emv-processed">—</strong></div>
+                </div>
+                <div class="iso8583-sim-actions section-gap">
+                    <button type="button" class="secondary-btn" id="emv-prepare" disabled>Préparer ISO 8583 avec DE55</button>
+                    <button type="button" id="emv-send" disabled>Envoyer au simulateur</button>
+                    <button type="button" class="secondary-btn" id="emv-gateway" disabled>Utiliser dans la passerelle NEXO</button>
+                </div>
+                <p id="emv-iso-status" class="muted" role="status">Préparez une liste plate complète en EUR.</p>
+                <div class="workspace-grid section-gap iso8583-sim-io">
+                    <div class="editor-panel"><h3>ISO 8583 — Demande</h3><pre id="emv-iso-request" class="response-box">—</pre></div>
+                    <div class="editor-panel"><h3>ISO 8583 — Réponse</h3><pre id="emv-iso-response" class="response-box">—</pre></div>
+                </div>
+                <p class="muted">La réponse 0110/0210 contient DE39 ; aucun ARPC n’est calculé et DE55 du terminal n’est pas recopié comme cryptogramme émetteur.</p>
+            </div>
+            <div class="panel section-gap">
+                <h2>Référentiel des tags fictifs autorisés</h2>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Tag</th><th>Nom</th><th>Octets</th><th>Rôle dans le laboratoire</th></tr></thead><tbody id="emv-catalog"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="smartcard-content" class="tab-content">
+            <header class="page-heading dashboard-heading">
+                <div><h1>Atelier ISO 7816 / APDU</h1><p>Dialoguer avec une carte à contact virtuelle, du SELECT au cryptogramme fictif.</p></div>
+                <button type="button" class="secondary-btn compact-btn" id="smartcard-refresh">Actualiser</button>
+            </header>
+            <p class="safety-notice">Carte privée de démonstration, sans lecteur ni carte réelle. Aucun PIN, PAN, secret ou calcul cryptographique. Les échanges APDU n’ont aucun effet financier. Session volatile.</p>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>1. Carte virtuelle</h2><span id="smartcard-status" class="status-pill state-neutral" role="status">En attente</span></div>
+                <div class="iso8583-kpis">
+                    <div><span>État</span><strong id="smartcard-state">—</strong></div>
+                    <div><span>ATC (compteur)</span><strong id="smartcard-atc">—</strong></div>
+                    <div><span>Révision</span><strong id="smartcard-revision">—</strong></div>
+                    <div><span>AID privé</span><strong id="smartcard-aid">—</strong></div>
+                </div>
+                <div class="iso8583-sim-actions section-gap">
+                    <button type="button" id="smartcard-new">Nouvelle carte virtuelle</button>
+                    <button type="button" class="secondary-btn" id="smartcard-reset" disabled>Réinitialiser la carte</button>
+                </div>
+                <p id="smartcard-detail" class="muted" role="status">La réinitialisation conserve l’ATC ; une nouvelle carte repart à zéro.</p>
+            </div>
+            <div class="panel section-gap">
+                <h2>2. ATR — Answer To Reset</h2>
+                <div class="workspace-grid smartcard-io">
+                    <div class="editor-panel">
+                        <label for="smartcard-atr">ATR logique hexadécimal (exemple fictif)</label>
+                        <textarea id="smartcard-atr" spellcheck="false" autocomplete="off" maxlength="164">3B840144454D4F86</textarea>
+                        <button type="button" class="secondary-btn" id="smartcard-atr-decode">Décoder ATR</button>
+                        <p id="smartcard-atr-status" class="muted" role="status">Convention, interfaces, octets historiques et TCK.</p>
+                    </div>
+                    <div class="editor-panel"><h3>Structure ATR</h3><pre id="smartcard-atr-result" class="response-box">—</pre></div>
+                </div>
+            </div>
+            <div class="panel section-gap">
+                <h2>3. Commandes APDU courtes</h2>
+                <p class="muted">SELECT → GPO → READ RECORD → GENERATE AC. Préparez puis envoyez chaque commande. Vous pouvez aussi modifier l’hexadécimal pour étudier un refus.</p>
+                <div class="retailer-controls">
+                    <label>Commande<select id="smartcard-action"><option value="select">SELECT APPLICATION</option><option value="gpo">GET PROCESSING OPTIONS (GPO)</option><option value="read_record">READ RECORD</option><option value="generate_ac">GENERATE AC (ARQC fictif)</option></select></label>
+                    <label>Montant GPO<input id="smartcard-amount" type="text" inputmode="decimal" value="100.00" maxlength="15"></label>
+                    <label>Devise GPO<select id="smartcard-currency"><option value="978">EUR (978)</option><option value="840">USD (840)</option><option value="826">GBP (826)</option><option value="756">CHF (756)</option><option value="124">CAD (124)</option><option value="392">JPY (392)</option></select></label>
+                    <label>TVR GENERATE AC<select id="smartcard-tvr"><option value="zero">Tous les bits à zéro</option><option value="demo_flag">Indicateur fictif non nul</option></select></label>
+                </div>
+                <div class="workspace-grid section-gap smartcard-io">
+                    <div class="editor-panel">
+                        <label for="smartcard-apdu">C-APDU — hexadécimal</label>
+                        <textarea id="smartcard-apdu" spellcheck="false" autocomplete="off" maxlength="1076" placeholder="Préparer ou saisir une commande fictive"></textarea>
+                        <div class="iso8583-sim-actions"><button type="button" class="secondary-btn" id="smartcard-prepare" disabled>Préparer APDU</button><button type="button" class="secondary-btn" id="smartcard-inspect">Décoder APDU</button><button type="button" id="smartcard-exchange" disabled>Envoyer APDU</button></div>
+                        <pre id="smartcard-command" class="response-box">—</pre>
+                    </div>
+                    <div class="editor-panel"><h3>R-APDU — carte virtuelle</h3><span id="smartcard-sw" class="status-pill state-neutral" role="status">—</span><pre id="smartcard-response" class="response-box">—</pre></div>
+                </div>
+            </div>
+            <div class="panel section-gap">
+                <h2>4. Historique APDU (50 derniers échanges)</h2>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Révision</th><th>Commande</th><th>SW1/SW2</th><th>État</th><th>R-APDU fictive</th></tr></thead><tbody id="smartcard-history"></tbody></table></div>
+            </div>
+            <div class="panel section-gap">
+                <h2>5. Passer de la carte au paiement</h2>
+                <p class="muted">Après un GENERATE AC réussi, extraire la liste TLV complète (12 tags) vers EMV. Le cryptogramme 9F26 est fixe, non authentifié. Le paiement ISO 8583 nécessite une préparation et un envoi distincts.</p>
+                <pre id="smartcard-export-hex" class="response-box">—</pre>
+                <button type="button" id="smartcard-export" disabled>Utiliser dans Atelier EMV / BER-TLV</button>
+            </div>
+            <div class="panel section-gap">
+                <h2>Référentiel des mots d’état</h2>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>SW1/SW2</th><th>Signification dans ce profil</th></tr></thead><tbody id="smartcard-catalog"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="contactless-content" class="tab-content">
+            <header class="page-heading dashboard-heading">
+                <div><h1>Atelier ISO 14443 / NFC</h1><p>Découvrir, sélectionner et activer une carte virtuelle Type A avant les échanges APDU.</p></div>
+                <button type="button" class="secondary-btn compact-btn" id="cl-refresh">Actualiser</button>
+            </header>
+            <p class="safety-notice">Simulation logique Type A, UID fictifs, un seul niveau de cascade CL1. Aucun lecteur NFC, signal radio, bloc ISO-DEP, noyau EMV ni cryptographie réelle. Aucune opération financière automatique.</p>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>1. Champ de détection virtuel</h2><span id="cl-status" class="status-pill state-neutral" role="status">En attente</span></div>
+                <div class="retailer-controls">
+                    <label>Scénario du nouveau champ<select id="cl-mode"><option value="single">Une carte</option><option value="collision">Deux cartes — collision</option><option value="empty">Aucune carte</option></select></label>
+                    <div class="iso8583-sim-actions"><button type="button" id="cl-new">Nouveau champ virtuel</button><button type="button" id="cl-reset" class="secondary-btn" disabled>Réinitialiser le champ</button></div>
+                </div>
+                <div class="iso8583-kpis section-gap">
+                    <div><span>État</span><strong id="cl-state">—</strong></div>
+                    <div><span>UID sélectionné</span><strong id="cl-uid">—</strong></div>
+                    <div><span>ATC</span><strong id="cl-atc">—</strong></div>
+                    <div><span>Révision</span><strong id="cl-revision">—</strong></div>
+                </div>
+                <p id="cl-detail" class="muted" role="status">Choisir un scénario puis créer le champ.</p>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>UID fictif</th><th>ATC</th><th>État de sélection</th></tr></thead><tbody id="cl-cards"></tbody></table></div>
+            </div>
+            <div class="panel section-gap">
+                <h2>2. Détection et activation</h2>
+                <div class="iso8583-kpis">
+                    <div><span>ATQA</span><strong id="cl-atqa">—</strong></div>
+                    <div><span>UID résolu</span><strong id="cl-resolved">—</strong></div>
+                    <div><span>SAK</span><strong id="cl-sak">—</strong></div>
+                    <div><span>Premier bit de collision</span><strong id="cl-collision">—</strong></div>
+                </div>
+                <div class="workspace-grid section-gap smartcard-io">
+                    <div class="editor-panel">
+                        <h3>Parcours Type A</h3>
+                        <p>REQA → ANTICOLLISION CL1 → résolution si nécessaire → SELECT CL1 → RATS / ATS → SELECT PPSE → SELECT AID → GPO → READ RECORD → GENERATE AC.</p>
+                        <p class="muted">Les octets sont présentés dans l'ordre de transmission ; les bits d'un octet sont lus du poids faible au poids fort. CRC_A sur SELECT et RATS ; SW1/SW2 uniquement sur les APDU.</p>
+                    </div>
+                    <div class="editor-panel"><h3>ATS — paramètres logiques</h3><pre id="cl-ats" class="response-box">—</pre></div>
+                </div>
+            </div>
+            <div class="panel section-gap">
+                <h2>3. Préparer et envoyer une commande</h2>
+                <div class="retailer-controls">
+                    <label>Commande<select id="cl-action"><option value="reqa">REQA (7 bits)</option><option value="anticollision">ANTICOLLISION CL1</option><option value="resolve">Résoudre la collision</option><option value="select_uid">SELECT CL1</option><option value="rats">RATS</option><option value="ppse">SELECT PPSE</option><option value="select_aid">SELECT AID privé</option><option value="gpo">GET PROCESSING OPTIONS</option><option value="read_record">READ RECORD</option><option value="generate_ac">GENERATE AC fictif</option></select></label>
+                    <label>Branche UID<select id="cl-target"></select></label>
+                    <label>Montant GPO<input id="cl-amount" type="text" inputmode="decimal" value="100.00" maxlength="15"></label>
+                    <label>Devise<select id="cl-currency"><option value="978">EUR (978)</option><option value="840">USD (840)</option><option value="826">GBP (826)</option><option value="756">CHF (756)</option><option value="124">CAD (124)</option><option value="392">JPY (392)</option></select></label>
+                    <label>TVR<select id="cl-tvr"><option value="zero">Tous les bits à zéro</option><option value="demo_flag">Indicateur fictif non nul</option></select></label>
+                </div>
+                <div class="workspace-grid section-gap smartcard-io">
+                    <div class="editor-panel">
+                        <div class="retailer-controls">
+                            <label>Couche<select id="cl-layer"><option value="RF">Trame RF logique</option><option value="APDU">APDU logique</option></select></label>
+                            <label>Nombre de bits RF<input id="cl-bits" type="number" value="7" min="1" max="72" step="1"></label>
+                        </div>
+                        <label for="cl-hex">Commande hexadécimale</label>
+                        <textarea id="cl-hex" maxlength="1076" spellcheck="false" autocomplete="off" placeholder="Préparer ou saisir une commande fictive"></textarea>
+                        <div class="iso8583-sim-actions"><button type="button" class="secondary-btn" id="cl-prepare" disabled>Préparer commande</button><button type="button" id="cl-send" disabled>Envoyer commande</button></div>
+                        <pre id="cl-request" class="response-box">—</pre>
+                    </div>
+                    <div class="editor-panel"><h3>Réponse de la carte virtuelle</h3><span id="cl-result" class="status-pill state-neutral" role="status">—</span><pre id="cl-response" class="response-box">—</pre></div>
+                </div>
+            </div>
+            <div class="panel section-gap">
+                <h2>4. Historique RF et APDU (50 dernières entrées)</h2>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Révision</th><th>Couche</th><th>Commande</th><th>Résultat / SW</th><th>État</th><th>Réponse</th></tr></thead><tbody id="cl-history"></tbody></table></div>
+            </div>
+            <div class="panel section-gap">
+                <h2>5. Données de paiement fictives</h2>
+                <p class="muted">Après GENERATE AC, la liste complète de 12 tags est importable dans le laboratoire EMV. Cette opération ne transmet aucun paiement ; choisir et envoyer ensuite une demande financière ISO 8583 ou NEXO séparément.</p>
+                <pre id="cl-export-hex" class="response-box">—</pre>
+                <button type="button" id="cl-export" disabled>Utiliser dans Atelier EMV / BER-TLV</button>
+            </div>
+            <div class="panel section-gap">
+                <h2>Résultats de liaison</h2>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Code</th><th>Signification</th></tr></thead><tbody id="cl-catalog"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="journey-content" class="tab-content">
+            <header class="page-heading dashboard-heading">
+                <div><h1>Parcours de paiement de bout en bout</h1><p>Suivre un achat fictif depuis la carte jusqu’à la décision de la passerelle et du registre financier.</p></div>
+                <button type="button" class="secondary-btn compact-btn" id="jr-refresh">Actualiser</button>
+            </header>
+            <p class="safety-notice">Profil pédagogique privé : carte à contact ou Type A virtuelle, cryptogramme fictif, achat direct NEXO → ISO 8583 (0200/0210). Aucun paiement réel. Les autorisations/captures, remboursements et annulations restent dans les ateliers existants.</p>
+            <div class="panel section-gap">
+                <div class="panel-heading"><h2>1. Configurer l’achat</h2><span id="jr-session" class="tag" role="status">Session indisponible</span></div>
+                <div class="retailer-controls">
+                    <label>Présentation de la carte<select id="jr-mode"><option value="contact">Carte à contact (ISO 7816)</option><option value="contactless">Carte sans contact (ISO 14443 Type A)</option><option value="no_card">Sans contact — aucune carte</option><option value="collision">Sans contact — collision (arrêt)</option></select></label>
+                    <label>Profil financier fictif<select id="jr-card"></select></label>
+                    <label>Montant EUR<input id="jr-amount" type="text" inputmode="decimal" value="100.00" maxlength="13"></label>
+                    <label>Scénario de décision<select id="jr-scenario"><option value="normal">Selon carte, solde et réseau</option><option value="general_decline">Refus général (05)</option><option value="insufficient_funds">Solde insuffisant simulé (51)</option><option value="issuer_unavailable">Émetteur indisponible (91)</option><option value="system_error">Erreur système (96)</option></select></label>
+                </div>
+                <div class="iso8583-kpis section-gap">
+                    <div><span>Solde comptable actuel</span><strong id="jr-posted">—</strong></div>
+                    <div><span>Réservé actuel</span><strong id="jr-reserved">—</strong></div>
+                    <div><span>Disponible actuel</span><strong id="jr-available">—</strong></div>
+                    <div><span>Décisions du parcours</span><strong id="jr-count">—</strong></div>
+                </div>
+                <div class="iso8583-sim-actions section-gap">
+                    <button type="button" class="secondary-btn" id="jr-prepare" disabled>Préparer le parcours</button>
+                    <button type="button" id="jr-send" disabled>Envoyer le paiement</button>
+                    <button type="button" class="secondary-btn" id="jr-replay" disabled>Rejouer la décision conservée</button>
+                </div>
+                <p class="muted">La préparation exécute seulement les échanges virtuels carte/terminal. L’envoi explicite crée une seule décision financière. Une absence de carte ou collision arrête le parcours avant l’envoi. « Solde insuffisant simulé (51) » force un refus de l’émetteur pour une carte active et un réseau connecté, sans modifier le solde.</p>
+                <div class="panel-heading section-gap"><span id="jr-status" class="status-pill state-neutral" role="status">En attente</span></div>
+                <p id="jr-detail" class="muted" role="status">Préparez un nouveau parcours.</p>
+            </div>
+            <div class="panel section-gap" id="jr-result-panel" tabindex="-1">
+                <div class="panel-heading"><h2>2. Résultat financier</h2><span id="jr-source" class="tag">—</span></div>
+                <div class="iso8583-kpis">
+                    <div><span>DE39</span><strong id="jr-de39">—</strong></div>
+                    <div><span>Résultat NEXO</span><strong id="jr-nexo">—</strong></div>
+                    <div><span>MTI</span><strong id="jr-mti">—</strong></div>
+                    <div><span>Effet original</span><strong id="jr-effect">—</strong></div>
+                </div>
+                <p id="jr-impact" role="status" class="muted">Aucune décision enregistrée pour ce parcours.</p>
+                <div class="iso8583-kpis section-gap">
+                    <div><span>ServiceID</span><strong id="jr-service">—</strong></div>
+                    <div><span>STAN</span><strong id="jr-stan">—</strong></div>
+                    <div><span>RRN</span><strong id="jr-rrn">—</strong></div>
+                    <div><span>POITransactionID</span><strong id="jr-poi">—</strong></div>
+                </div>
+            </div>
+            <div class="panel section-gap">
+                <h2>3. Chronologie des échanges</h2>
+                <p class="muted">Cliquez sur Voir pour ouvrir les données de l’étape dans une fenêtre. Une décision chargée depuis SQLite contient les messages NEXO/ISO originaux ; sa partie carte est reconstruite et signalée comme telle.</p>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Étape</th><th>Acteur</th><th>Protocole</th><th>Message / opération</th><th>Résultat</th><th>Action</th></tr></thead><tbody id="jr-timeline"></tbody></table></div>
+                <dialog id="jr-step-dialog" aria-labelledby="jr-message-title" aria-describedby="jr-message-detail">
+                    <div class="panel-heading jr-dialog-heading">
+                        <div><h2 id="jr-message-title">Détails de l’étape</h2><p id="jr-message-result" class="muted"></p></div>
+                        <button type="button" class="secondary-btn compact-btn" id="jr-close-step" autofocus>Fermer</button>
+                    </div>
+                    <p class="muted" id="jr-message-detail">—</p>
+                    <div class="workspace-grid smartcard-io">
+                        <div class="editor-panel"><h3>Demande / avant</h3><pre id="jr-request" class="response-box" tabindex="0">—</pre></div>
+                        <div class="editor-panel"><h3>Réponse / après</h3><pre id="jr-response" class="response-box" tabindex="0">—</pre></div>
+                    </div>
+                </dialog>
+            </div>
+            <div class="panel section-gap">
+                <h2>4. Historique des achats du parcours (30 derniers)</h2>
+                <p class="muted">Cliquez sur Consulter pour ouvrir la décision originale sans modifier le parcours courant. Les décisions approuvées et refusées sont conservées. Les parcours arrêtés avant l’envoi ne créent pas de transaction. Le registre est partagé avec la passerelle et l’atelier ISO 8583.</p>
+                <p id="jr-history-status" class="muted" role="status">Actualisez la session pour retrouver les décisions.</p>
+                <div class="storage-table-wrap"><table class="storage-table"><thead><tr><th>Révision</th><th>Présentation</th><th>Montant</th><th>Carte</th><th>RRN</th><th>DE39</th><th>Date UTC</th><th>Action</th></tr></thead><tbody id="jr-history"></tbody></table></div>
+                <dialog id="jr-history-dialog" aria-labelledby="jr-history-title">
+                    <div class="panel-heading jr-dialog-heading">
+                        <div><h2 id="jr-history-title">Décision conservée</h2><p id="jr-history-subtitle" class="muted"></p></div>
+                        <button type="button" class="secondary-btn compact-btn" id="jr-close-history" autofocus>Fermer</button>
+                    </div>
+                    <p id="jr-history-feedback" role="status" class="muted"></p>
+                    <div id="jr-history-details" hidden>
+                        <div class="iso8583-kpis section-gap">
+                            <div><span>DE39</span><strong id="jr-hist-de39">—</strong></div>
+                            <div><span>Résultat NEXO</span><strong id="jr-hist-nexo">—</strong></div>
+                            <div><span>Montant demandé</span><strong id="jr-hist-amount">—</strong></div>
+                            <div><span>Effet original</span><strong id="jr-hist-effect">—</strong></div>
+                        </div>
+                        <dl class="jr-history-meta" id="jr-hist-meta"></dl>
+                        <p id="jr-hist-impact" class="muted section-gap"></p>
+                        <details class="section-gap"><summary>Messages ISO 8583 originaux (0200 / 0210)</summary>
+                            <div class="workspace-grid smartcard-io">
+                                <div class="editor-panel"><h3>0200 — Demande</h3><pre id="jr-hist-iso-request" class="response-box" tabindex="0">—</pre></div>
+                                <div class="editor-panel"><h3>0210 — Réponse</h3><pre id="jr-hist-iso-response" class="response-box" tabindex="0">—</pre></div>
+                            </div>
+                        </details>
+                        <details class="section-gap"><summary>Messages NEXO originaux</summary>
+                            <div class="workspace-grid smartcard-io">
+                                <div class="editor-panel"><h3>PaymentRequest</h3><pre id="jr-hist-nexo-request" class="response-box" tabindex="0">—</pre></div>
+                                <div class="editor-panel"><h3>PaymentResponse</h3><pre id="jr-hist-nexo-response" class="response-box" tabindex="0">—</pre></div>
+                            </div>
+                        </details>
+                        <p id="jr-hist-draft-note" class="muted section-gap"></p>
+                        <div class="iso8583-sim-actions section-gap">
+                            <button type="button" id="jr-load-history" disabled>Afficher le parcours et le rejeu</button>
+                        </div>
+                    </div>
+                </dialog>
+            </div>
+        </section>
+
         <footer class="main-footer">NexoSimulator · environnement local de démonstration</footer>
         </main>
     </div>
 </div>
-<script src="/static/app.js"></script>
-<script src="/static/retailer.js"></script>
-<script src="/static/iso_flow.js"></script>
-<script src="/static/storage.js"></script>
-<script src="/static/scenarios.js"></script>
-<script src="/static/dashboard.js"></script>
+<script src="/static/app.js?v=3.0.0"></script>
+<script src="/static/retailer.js?v=3.0.0"></script>
+<script src="/static/iso_flow.js?v=3.0.0"></script>
+<script src="/static/storage.js?v=3.0.0"></script>
+<script src="/static/scenarios.js?v=3.0.0"></script>
+<script src="/static/dashboard.js?v=3.0.0"></script>
+<script src="/static/iso8583.js?v=3.0.0"></script>
+<script src="/static/iso8583_simulator.js?v=3.0.0"></script>
+<script src="/static/gateway.js?v=3.0.0"></script>
+<script src="/static/emv.js?v=3.0.0"></script>
+<script src="/static/smartcard.js?v=3.0.0"></script>
+<script src="/static/contactless.js?v=3.0.0"></script>
+<script src="/static/journey.js?v=3.0.0"></script>
 </body>
 </html>

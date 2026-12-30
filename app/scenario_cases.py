@@ -305,3 +305,7 @@ HANDLERS = {
     "ISO-08":iso_msg_conflict,"ISO-09":iso_duplicate_e2e,"ISO-10":iso_sum,"ISO-11":iso_rollback,
     "DB-01":db_reopen,"API-01":api_json,"API-02":api_missing_xsd,
 }
+
+# Expanded release campaign; all cases use the same isolated HTTP harness.
+from app.scenario_card_cases import HANDLERS as CARD_HANDLERS
+HANDLERS.update(CARD_HANDLERS)

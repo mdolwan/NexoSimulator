@@ -9,11 +9,18 @@ import sqlite3
 
 BASE=Path(__file__).resolve().parents[1]
 SCHEMA_PATH=BASE/"database"/"schema.sql"
+ISO8583_SCHEMA_PATH=BASE/"database"/"iso8583_schema.sql"
+ISO8583_OPERATIONS_PATH=BASE/"database"/"iso8583_operations.sql"
+GATEWAY_SCHEMA_PATH=BASE/"database"/"gateway_schema.sql"
 DATABASE_PATH_ENV="NEXOSIM_DB_PATH"
 APPLICATION_ID=0x4E584F53
-SCHEMA_VERSION=1
-TABLES=frozenset({"db_metadata","nexo_requests","nexo_payments","iso_accounts","iso_flows",
+SCHEMA_VERSION=5
+LEGACY_TABLES=frozenset({"db_metadata","nexo_requests","nexo_payments","iso_accounts","iso_flows",
                   "iso_transfers","iso_messages","iso_actions","iso_ledger_entries","iso_statements","audit_events"})
+ISO8583_TABLES=frozenset({"iso8583_session","iso8583_cards","iso8583_transactions","iso8583_operations"})
+V2_TABLES=LEGACY_TABLES|ISO8583_TABLES
+GATEWAY_TABLES=frozenset({'gateway_operations'})
+TABLES=V2_TABLES|GATEWAY_TABLES
 TRIGGERS=frozenset({"ledger_validate_insert","ledger_apply_balance","ledger_no_update","ledger_no_delete"})
 
 class StorageError(Exception):
@@ -72,30 +79,74 @@ class Database:
         return (conn.execute("PRAGMA application_id").fetchone()[0],
                 conn.execute("PRAGMA user_version").fetchone()[0])
 
+    @staticmethod
+    def _execute_script(conn,script):
+        # sqlite3.executescript() can implicitly commit. Execute each complete
+        # SQL statement individually, including trigger bodies, under the lock.
+        pending=""
+        for line in script.splitlines(keepends=True):
+            pending+=line
+            if sqlite3.complete_statement(pending):
+                conn.execute(pending)
+                pending=""
+        if pending.strip() and not all(not ln.strip() or ln.lstrip().startswith("--") for ln in pending.splitlines()):
+            raise StorageError(503,"DATABASE_SCHEMA_UNSUPPORTED")
+
     def initialize(self):
         from app.services.iso_flow_engine import ACCOUNTS, OPENING
+        from app.services.persistent_iso8583 import seed_session, load_engine
+        from app.services.gateway import verify_gateway
         conn=None
         try:
             self.path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
             conn=self.connect(create=True)
+            # WAL is chosen for genuinely new databases only. Recheck identity
+            # after acquiring the write lock; never mutate a foreign database.
             ident,version=self._identity(conn)
             names={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
             if (ident,version)==(0,0) and not names:
                 conn.execute("PRAGMA journal_mode=WAL")
-                sql=SCHEMA_PATH.read_text(encoding="utf-8")
-                conn.executescript("BEGIN IMMEDIATE;\n"+sql+
-                    f"\nPRAGMA application_id={APPLICATION_ID};\nPRAGMA user_version={SCHEMA_VERSION};")
+            conn.execute("BEGIN IMMEDIATE")
+            ident,version=self._identity(conn)
+            names={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+            fresh=(ident,version)==(0,0) and not names
+            migrating=(ident,version)==(APPLICATION_ID,1)
+            migrating_v2=(ident,version)==(APPLICATION_ID,2)
+            if fresh:
+                self._execute_script(conn,SCHEMA_PATH.read_text(encoding="utf-8"))
+                self._execute_script(conn,ISO8583_SCHEMA_PATH.read_text(encoding="utf-8"))
+                self._execute_script(conn,ISO8583_OPERATIONS_PATH.read_text(encoding="utf-8"))
+                self._execute_script(conn,GATEWAY_SCHEMA_PATH.read_text(encoding="utf-8"))
+                conn.execute(f"PRAGMA application_id={APPLICATION_ID}")
+                conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+            elif migrating:
+                self._verify(conn,version=1,tables=LEGACY_TABLES)
+                if (ISO8583_TABLES|GATEWAY_TABLES) & names:
+                    raise StorageError(503,"DATABASE_SCHEMA_UNSUPPORTED")
+                self._execute_script(conn,ISO8583_SCHEMA_PATH.read_text(encoding="utf-8"))
+                self._execute_script(conn,ISO8583_OPERATIONS_PATH.read_text(encoding="utf-8"))
+                self._execute_script(conn,GATEWAY_SCHEMA_PATH.read_text(encoding="utf-8"))
+                conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+            elif migrating_v2:
+                self._verify(conn,version=2,tables=V2_TABLES)
+                if GATEWAY_TABLES & names:
+                    raise StorageError(503,"DATABASE_SCHEMA_UNSUPPORTED")
+                self._execute_script(conn,GATEWAY_SCHEMA_PATH.read_text(encoding="utf-8"))
+                self._upgrade_scenario(conn)
+                conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+            elif ident==APPLICATION_ID and version in (3,4):
+                self._verify(conn,version=version,tables=TABLES)
+                self._upgrade_scenario(conn)
+                conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
             elif (ident,version)!=(APPLICATION_ID,SCHEMA_VERSION):
                 raise StorageError(503,"DATABASE_SCHEMA_UNSUPPORTED")
-            if not conn.in_transaction:
-                conn.execute("BEGIN IMMEDIATE")
             self._verify(conn)
             stamp=utc_now()
             opening=conn.execute("SELECT value FROM db_metadata WHERE key='opening_date'").fetchone()
             # Seed uniquement à la création ; le solde d'un compte existant n'est jamais réinitialisé.
             count=conn.execute("SELECT count(*) FROM iso_accounts").fetchone()[0]
             if count==0:
-                if opening is not None or conn.execute("SELECT count(*) FROM iso_flows").fetchone()[0] or conn.execute("SELECT count(*) FROM iso_ledger_entries").fetchone()[0]:
+                if not fresh or opening is not None or conn.execute("SELECT count(*) FROM iso_flows").fetchone()[0] or conn.execute("SELECT count(*) FROM iso_ledger_entries").fetchone()[0]:
                     raise StorageError(503,"DATABASE_INVARIANT_FAILED")
                 conn.execute("INSERT INTO db_metadata(key,value) VALUES('opening_date',?)",(stamp[:10],))
                 for aid,iban in ACCOUNTS.items():
@@ -117,6 +168,12 @@ class Database:
             balances={r["iban"]:r["balance_minor"] for r in conn.execute("SELECT * FROM iso_accounts")}
             if mismatch is not None or calculated!=balances:
                 raise StorageError(503,"DATABASE_INVARIANT_FAILED")
+            if fresh or migrating:
+                seed_session(conn)
+            # Validate the persistent card lab and reconstruct the decisions
+            # from the saved journal once on open/migration.
+            engine=load_engine(conn,verify_journal=True)
+            verify_gateway(conn,engine)
             conn.commit()
             if os.name!="nt":
                 try: self.path.chmod(0o600)
@@ -131,12 +188,28 @@ class Database:
         finally:
             if conn is not None: conn.close()
 
-    def _verify(self,conn):
-        if self._identity(conn)!=(APPLICATION_ID,SCHEMA_VERSION):
+    def _upgrade_scenario(self,conn):
+        """Expand scenario CHECK; preserve both linked journals under the same lock.
+        Foreign keys remain enabled; copy the dependent gateway before dropping it.
+        All statements, copies and subsequent journal verification commit together.
+        """
+        conn.execute("CREATE TEMP TABLE saved_iso AS SELECT * FROM iso8583_operations")
+        conn.execute("CREATE TEMP TABLE saved_gateway AS SELECT * FROM gateway_operations")
+        conn.execute("DROP TABLE gateway_operations")
+        conn.execute("DROP TABLE iso8583_operations")
+        self._execute_script(conn,ISO8583_OPERATIONS_PATH.read_text(encoding="utf-8"))
+        self._execute_script(conn,GATEWAY_SCHEMA_PATH.read_text(encoding="utf-8"))
+        conn.execute("INSERT INTO iso8583_operations SELECT * FROM saved_iso ORDER BY revision")
+        conn.execute("INSERT INTO gateway_operations SELECT * FROM saved_gateway ORDER BY revision")
+        conn.execute("DROP TABLE saved_iso")
+        conn.execute("DROP TABLE saved_gateway")
+
+    def _verify(self,conn,version=SCHEMA_VERSION,tables=TABLES):
+        if self._identity(conn)!=(APPLICATION_ID,version):
             raise StorageError(503,"DATABASE_SCHEMA_UNSUPPORTED")
         names={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         triggers={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
-        if not TABLES<=names or not TRIGGERS<=triggers:
+        if not tables<=names or not TRIGGERS<=triggers:
             raise StorageError(503,"DATABASE_SCHEMA_UNSUPPORTED")
         if conn.execute("PRAGMA quick_check").fetchone()[0]!="ok":
             raise StorageError(503,"DATABASE_INVARIANT_FAILED")
@@ -166,6 +239,9 @@ class Database:
     def health(self):
         try:
             with self.transaction() as conn:
+                from app.services.persistent_iso8583 import load_engine
+                from app.services.gateway import verify_gateway
+                verify_gateway(conn,load_engine(conn))
                 return conn.execute("SELECT count(*) FROM iso_accounts").fetchone()[0]==2
         except StorageError:
             return False
@@ -183,7 +259,10 @@ class Database:
 
     def overview(self):
         from app.services.business_validator import CURRENCY_SCALE
+        from app.services.persistent_iso8583 import load_engine
+        from app.services.gateway import verify_gateway
         with self.transaction() as conn:
+            verify_gateway(conn,load_engine(conn))
             counts={table:conn.execute("SELECT count(*) FROM "+table).fetchone()[0]
                     for table in sorted(TABLES-{"db_metadata"})}
             accounts=[{"accountId":r["account_id"],"currency":r["currency"],
@@ -201,7 +280,17 @@ class Database:
                 amounts=[t[0] for t in conn.execute("SELECT amount_minor FROM iso_transfers WHERE flow_id=?",(r["flow_id"],))]
                 flows.append({"flowId":r["flow_id"],"originalMessageId":r["msgid"],"stage":r["stage"],
                               "transactionCount":len(amounts),"requestedAmount":money_text(sum(amounts)),"updatedAt":r["updated_at"]})
+            card_balances=[{"cardId":r["card_id"],"label":r["label"],"state":r["state"],
+                "posted":money_text(r["posted_minor"]) if r["state"]!="UNKNOWN" else None,
+                "reserved":money_text(r["reserved_minor"]) if r["state"]!="UNKNOWN" else None,
+                "available":money_text(r["posted_minor"]-r["reserved_minor"]) if r["state"]!="UNKNOWN" else None,
+                "currency":"EUR"} for r in conn.execute("SELECT * FROM iso8583_cards ORDER BY card_id")]
+            card_transactions=[{"rrn":r["rrn"],"mti":r["mti"],"cardId":r["card_id"],"state":r["state"],
+                "amount":money_text(r["amount_minor"]),"refunded":money_text(r["refunded_minor"]),
+                "parentRrn":r["parent_rrn"],"updatedAt":r["updated_at"]}
+                for r in conn.execute("SELECT * FROM iso8583_transactions ORDER BY created_revision DESC LIMIT 20")]
             return {"schemaVersion":SCHEMA_VERSION,"counts":counts,"accounts":accounts,
                     "recentNexoPayments":nexo,"recentIsoFlows":flows,
+                    "iso8583Cards":card_balances,"recentIso8583Transactions":card_transactions,
                     "recentAuditEvents":[dict(r) for r in conn.execute(
                         "SELECT occurred_at,protocol,outcome,http_status,request_id FROM audit_events ORDER BY occurred_at DESC LIMIT 20")]}

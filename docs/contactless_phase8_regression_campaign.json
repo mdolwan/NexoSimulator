@@ -1,0 +1,3333 @@
+{
+  "runId": "ce3668c2-2aa0-4b2a-8b25-aa087bc6aee6",
+  "catalogVersion": "1.0",
+  "applicationVersion": "3.0.0-alpha.8",
+  "startedAt": "2026-12-30T12:46:05.023408Z",
+  "durationMs": 646,
+  "simulation": true,
+  "officialCertification": false,
+  "isolation": "TEMPORARY_SQLITE_PER_SCENARIO",
+  "status": "PASS",
+  "summary": {
+    "total": 27,
+    "passed": 27,
+    "failed": 0,
+    "errors": 0,
+    "checks": 496,
+    "failedChecks": 0
+  },
+  "cases": [
+    {
+      "id": "NEX-01",
+      "protocol": "NEXO",
+      "category": "NORMAL",
+      "title": "Paiement approuvé",
+      "objective": "Autoriser un achat fictif de 100 EUR et contrôler le statut.",
+      "status": "PASS",
+      "durationMs": 39,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat métier",
+          "expected": "Success",
+          "actual": "Success",
+          "status": "PASS"
+        },
+        {
+          "label": "État",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Montant initial",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "État consulté",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-02",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Paiement refusé",
+      "objective": "Un refus métier peut être transporté par HTTP 200.",
+      "status": "PASS",
+      "durationMs": 21,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat métier",
+          "expected": "Failure",
+          "actual": "Failure",
+          "status": "PASS"
+        },
+        {
+          "label": "Condition d'erreur",
+          "expected": "Refusal",
+          "actual": "Refusal",
+          "status": "PASS"
+        },
+        {
+          "label": "État",
+          "expected": "DECLINED",
+          "actual": "DECLINED",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde remboursable",
+          "expected": "0.00",
+          "actual": "0.00",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-03",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Fonds insuffisants",
+      "objective": "Contrôler le motif de refus et l'absence de montant remboursable.",
+      "status": "PASS",
+      "durationMs": 13,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat métier",
+          "expected": "Failure",
+          "actual": "Failure",
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "INSUFFICIENT_FUNDS_DEMO",
+          "actual": "INSUFFICIENT_FUNDS_DEMO",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde remboursable",
+          "expected": "0.00",
+          "actual": "0.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-04",
+      "protocol": "NEXO",
+      "category": "NORMAL",
+      "title": "Annulation d'une opération en cours",
+      "objective": "Passer de PENDING à ABORTED via Abort.",
+      "status": "PASS",
+      "durationMs": 25,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État initial",
+          "expected": "PENDING",
+          "actual": "PENDING",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État après Abort",
+          "expected": "ABORTED",
+          "actual": "ABORTED",
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat Abort",
+          "expected": "Success",
+          "actual": "Success",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État consulté",
+          "expected": "ABORTED",
+          "actual": "ABORTED",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-05",
+      "protocol": "NEXO",
+      "category": "NORMAL",
+      "title": "Remboursement partiel puis total",
+      "objective": "Rembourser 25 EUR puis 75 EUR sur un achat de 100 EUR.",
+      "status": "PASS",
+      "durationMs": 28,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État partiel",
+          "expected": "PARTIALLY_REFUNDED",
+          "actual": "PARTIALLY_REFUNDED",
+          "status": "PASS"
+        },
+        {
+          "label": "Remboursé",
+          "expected": "25.00",
+          "actual": "25.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Reste",
+          "expected": "75.00",
+          "actual": "75.00",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État final",
+          "expected": "REFUNDED",
+          "actual": "REFUNDED",
+          "status": "PASS"
+        },
+        {
+          "label": "Total remboursé",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Reste final",
+          "expected": "0.00",
+          "actual": "0.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-06",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Remboursement supérieur au solde",
+      "objective": "Refuser 100 EUR si seuls 75 EUR restent remboursables.",
+      "status": "PASS",
+      "durationMs": 33,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat métier",
+          "expected": "Failure",
+          "actual": "Failure",
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "REFUND_EXCEEDS_BALANCE",
+          "actual": "REFUND_EXCEEDS_BALANCE",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Montant remboursé inchangé",
+          "expected": "25.00",
+          "actual": "25.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde remboursable inchangé",
+          "expected": "75.00",
+          "actual": "75.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-07",
+      "protocol": "NEXO",
+      "category": "NORMAL",
+      "title": "Annulation MerchantCancel",
+      "objective": "Annuler un achat approuvé et vérifier qu'il n'est plus remboursable.",
+      "status": "PASS",
+      "durationMs": 22,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat",
+          "expected": "Success",
+          "actual": "Success",
+          "status": "PASS"
+        },
+        {
+          "label": "État après annulation",
+          "expected": "REVERSED",
+          "actual": "REVERSED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Remboursement ultérieur refusé",
+          "expected": "NOT_REFUNDABLE",
+          "actual": "NOT_REFUNDABLE",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-08",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Timeout après approbation",
+      "objective": "HTTP 504, interrogation de statut et rejeu sans créer un second achat.",
+      "status": "PASS",
+      "durationMs": 30,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 504,
+          "actual": 504,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Code timeout",
+          "expected": "SIMULATED_TIMEOUT",
+          "actual": "SIMULATED_TIMEOUT",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État malgré la perte de réponse",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Rejeu reconnu",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Même identifiant POI",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-09",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Rejeu d'un remboursement",
+      "objective": "Le même ServiceID ne rembourse qu'une seule fois.",
+      "status": "PASS",
+      "durationMs": 37,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Rejeu reconnu",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Remboursement unique",
+          "expected": "25.00",
+          "actual": "25.00",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_requests",
+          "expected": 3,
+          "actual": 3,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-10",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Conflit de ServiceID",
+      "objective": "Refuser un montant différent avec le même ServiceID (HTTP 409).",
+      "status": "PASS",
+      "durationMs": 26,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 409,
+          "actual": 409,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "SERVICE_ID_CONFLICT",
+          "actual": "SERVICE_ID_CONFLICT",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Montant initial conservé",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-11",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Double identifiant de vente",
+      "objective": "Une nouvelle requête ne doit pas créer une seconde vente avec le même TransactionID.",
+      "status": "PASS",
+      "durationMs": 23,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 409,
+          "actual": 409,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "SALE_TRANSACTION_CONFLICT",
+          "actual": "SALE_TRANSACTION_CONFLICT",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-12",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Montant invalide",
+      "objective": "Refuser un montant négatif ou une précision incompatible avec EUR.",
+      "status": "PASS",
+      "durationMs": 29,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 400,
+          "actual": 400,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif pour -1",
+          "expected": "NON_POSITIVE_AMOUNT",
+          "actual": "NON_POSITIVE_AMOUNT",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 400,
+          "actual": 400,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif pour 2.001",
+          "expected": "INVALID_AMOUNT_PRECISION",
+          "actual": "INVALID_AMOUNT_PRECISION",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_requests",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "NEX-13",
+      "protocol": "NEXO",
+      "category": "EXCEPTION",
+      "title": "Référence hors périmètre",
+      "objective": "Un autre POI ne peut pas rembourser la transaction.",
+      "status": "PASS",
+      "durationMs": 25,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Résultat hors périmètre",
+          "expected": "Failure",
+          "actual": "Failure",
+          "status": "PASS"
+        },
+        {
+          "label": "Condition",
+          "expected": "NotFound",
+          "actual": "NotFound",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Montant remboursé inchangé",
+          "expected": "0.00",
+          "actual": "0.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-01",
+      "protocol": "ISO 20022",
+      "category": "NORMAL",
+      "title": "Virement réglé de bout en bout",
+      "objective": "pain.001 → pacs.008 → règlement → camt.054 / camt.053 ; vérifier les soldes.",
+      "status": "PASS",
+      "durationMs": 60,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État initial",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État dispatch",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État final",
+          "expected": "SETTLED",
+          "actual": "SETTLED",
+          "status": "PASS"
+        },
+        {
+          "label": "Montant réglé",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Notification camt.054",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/iso20022/flow/statements/DEMO-A — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/iso20022/flow/statements/DEMO-B — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Débits compte A",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Crédits compte B",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Type du relevé",
+          "expected": "camt.053",
+          "actual": "camt.053",
+          "status": "PASS"
+        },
+        {
+          "label": "Documents valides et privés",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "900.00",
+          "actual": "900.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "600.00",
+          "actual": "600.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 2,
+          "actual": 2,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-02",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Rejet au niveau de la banque",
+      "objective": "Rejet initial sans écriture comptable.",
+      "status": "PASS",
+      "durationMs": 22,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État",
+          "expected": "REJECTED",
+          "actual": "REJECTED",
+          "status": "PASS"
+        },
+        {
+          "label": "Montant rejeté",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Messages générés",
+          "expected": [
+            "pain.001",
+            "pain.002"
+          ],
+          "actual": [
+            "pain.001",
+            "pain.002"
+          ],
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-03",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Rejet interbancaire",
+      "objective": "Rejet après dispatch sans mouvement de fonds.",
+      "status": "PASS",
+      "durationMs": 34,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : lot accepté",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : émission effectuée",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État",
+          "expected": "REJECTED",
+          "actual": "REJECTED",
+          "status": "PASS"
+        },
+        {
+          "label": "Montant rejeté",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Absence de camt.054",
+          "expected": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-04",
+      "protocol": "ISO 20022",
+      "category": "NORMAL",
+      "title": "Règlement partiel d'un lot",
+      "objective": "Régler 100 EUR et rejeter 50 EUR dans un lot de deux virements.",
+      "status": "PASS",
+      "durationMs": 31,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : lot accepté",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : émission effectuée",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État",
+          "expected": "PARTIAL",
+          "actual": "PARTIAL",
+          "status": "PASS"
+        },
+        {
+          "label": "Montant réglé",
+          "expected": "100.00",
+          "actual": "100.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Montant rejeté",
+          "expected": "50.00",
+          "actual": "50.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Statuts des virements",
+          "expected": [
+            "ACSC",
+            "RJCT"
+          ],
+          "actual": [
+            "ACSC",
+            "RJCT"
+          ],
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "900.00",
+          "actual": "900.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "600.00",
+          "actual": "600.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 2,
+          "actual": 2,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-05",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Solde débiteur insuffisant",
+      "objective": "Rejeter un transfert de 1 200 EUR sur un compte de 1 000 EUR.",
+      "status": "PASS",
+      "durationMs": 16,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : lot accepté",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : émission effectuée",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État",
+          "expected": "REJECTED",
+          "actual": "REJECTED",
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "AM04",
+          "actual": "AM04",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-06",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Transition interdite",
+      "objective": "Refuser un règlement avant dispatch ; ne rien comptabiliser.",
+      "status": "PASS",
+      "durationMs": 13,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 409,
+          "actual": 409,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "ISO_INVALID_TRANSITION",
+          "actual": "ISO_INVALID_TRANSITION",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/iso20022/flow/{flow_id} — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État conservé",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-07",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Rejeu de l'instruction et du règlement",
+      "objective": "Vérifier MsgId, ActionID et absence de double écriture.",
+      "status": "PASS",
+      "durationMs": 21,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Rejeu du lot",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Même cycle",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Rejeu du règlement",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : iso_flows",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "900.00",
+          "actual": "900.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "600.00",
+          "actual": "600.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 2,
+          "actual": 2,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-08",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Conflit de MsgId",
+      "objective": "Refuser la modification d'un lot portant un MsgId déjà utilisé.",
+      "status": "PASS",
+      "durationMs": 12,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 409,
+          "actual": 409,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "ISO_MESSAGE_ID_CONFLICT",
+          "actual": "ISO_MESSAGE_ID_CONFLICT",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : iso_flows",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-09",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Doublon EndToEndId",
+      "objective": "Détecter une transaction déjà référencée dans un autre lot.",
+      "status": "PASS",
+      "durationMs": 12,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 409,
+          "actual": 409,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "ISO_END_TO_END_CONFLICT",
+          "actual": "ISO_END_TO_END_CONFLICT",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : iso_flows",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : iso_transfers",
+          "expected": 1,
+          "actual": 1,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-10",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Somme de contrôle incohérente",
+      "objective": "Refuser une CtrlSum différente de la somme des transferts.",
+      "status": "PASS",
+      "durationMs": 9,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 400,
+          "actual": 400,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "CONTROL_SUM_MISMATCH",
+          "actual": "CONTROL_SUM_MISMATCH",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : iso_flows",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "ISO-11",
+      "protocol": "ISO 20022",
+      "category": "EXCEPTION",
+      "title": "Échec de validation XML et rollback",
+      "objective": "Injecter un rejet XSD de camt.054, vérifier le rollback puis reprendre.",
+      "status": "PASS",
+      "durationMs": 21,
+      "checks": [
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : lot accepté",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : émission effectuée",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 500,
+          "actual": 500,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "ISO_DOCUMENT_VALIDATION_FAILED",
+          "actual": "ISO_DOCUMENT_VALIDATION_FAILED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/iso20022/flow/{flow_id} — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "État conservé après rollback",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "1000.00",
+          "actual": "1000.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "500.00",
+          "actual": "500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Reprise réussie",
+          "expected": "SETTLED",
+          "actual": "SETTLED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "900.00",
+          "actual": "900.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "600.00",
+          "actual": "600.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 2,
+          "actual": 2,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "DB-01",
+      "protocol": "SQLite",
+      "category": "NORMAL",
+      "title": "Reprise des données persistantes",
+      "objective": "Rouvrir la base et retrouver l'achat remboursé, le cycle et les écritures.",
+      "status": "PASS",
+      "durationMs": 27,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : paiement approuvé",
+          "expected": "APPROVED",
+          "actual": "APPROVED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/pain001 — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : lot accepté",
+          "expected": "ACCEPTED",
+          "actual": "ACCEPTED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Prérequis : émission effectuée",
+          "expected": "DISPATCHED",
+          "actual": "DISPATCHED",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/iso20022/flow/{flow_id}/advance — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Remboursement conservé",
+          "expected": "25.00",
+          "actual": "25.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Référence POI conservée",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/iso20022/flow/{flow_id} — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Cycle conservé",
+          "expected": "SETTLED",
+          "actual": "SETTLED",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-A (EUR)",
+          "expected": "900.00",
+          "actual": "900.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Solde DEMO-B (EUR)",
+          "expected": "600.00",
+          "actual": "600.00",
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre d'écritures débit/crédit",
+          "expected": 2,
+          "actual": 2,
+          "status": "PASS"
+        },
+        {
+          "label": "Somme des soldes (EUR)",
+          "expected": "1500.00",
+          "actual": "1500.00",
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "API-01",
+      "protocol": "API",
+      "category": "EXCEPTION",
+      "title": "JSON invalide et champ interdit",
+      "objective": "Refuser le JSON ambigu et vérifier l'absence de données métier enregistrées.",
+      "status": "PASS",
+      "durationMs": 9,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 400,
+          "actual": 400,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif JSON ambigu",
+          "expected": "INVALID_JSON",
+          "actual": "INVALID_JSON",
+          "status": "PASS"
+        },
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 400,
+          "actual": 400,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif champ interdit",
+          "expected": "INVALID_REQUEST",
+          "actual": "INVALID_REQUEST",
+          "status": "PASS"
+        },
+        {
+          "label": "Aucune donnée brute renvoyée",
+          "expected": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_requests",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    },
+    {
+      "id": "API-02",
+      "protocol": "API",
+      "category": "EXCEPTION",
+      "title": "XSD indisponible",
+      "objective": "Injecter un validateur absent ; vérifier HTTP 503 et zéro paiement.",
+      "status": "PASS",
+      "durationMs": 7,
+      "checks": [
+        {
+          "label": "POST /api/nexo/retailer — HTTP",
+          "expected": 503,
+          "actual": 503,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Motif",
+          "expected": "SCHEMA_UNAVAILABLE",
+          "actual": "SCHEMA_UNAVAILABLE",
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_payments",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "label": "GET /api/storage/overview — HTTP",
+          "expected": 200,
+          "actual": 200,
+          "status": "PASS"
+        },
+        {
+          "label": "Réponse JSON objet",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Marqueur simulation",
+          "expected": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "label": "Nombre enregistré : nexo_requests",
+          "expected": 0,
+          "actual": 0,
+          "status": "PASS"
+        }
+      ],
+      "errorCode": null
+    }
+  ]
+}

@@ -20,6 +20,7 @@
         $("current-page").textContent=button.dataset.title;
         document.title=button.dataset.title+" — NexoSimulator";
         const changed=activePage!==name;
+        if(changed&&activePage==="journey")window.closeJourneyDialogs?.();
         activePage=name;
         if(writeHash && location.hash!=="#"+name)history.pushState(null,"","#"+name);
         closeMobileMenu();
@@ -28,6 +29,12 @@
             if(name==="dashboard")window.refreshDashboard?.();
             if(name==="storage")window.refreshStorage?.();
             if(name==="scenario")window.loadScenarios?.();
+            if(name==="emv")window.refreshEmv?.();
+            if(name==="smartcard")window.refreshSmartcard?.();
+            if(name==="contactless")window.refreshContactless?.();
+            if(name==="journey")window.refreshJourney?.();
+            if(name==="gateway")window.refreshGateway?.();
+            if(name==="iso8583"){window.loadIso8583Profile?.();window.refreshIso8583Simulator?.();}
         }
     }
     window.switchTab=(_button,name)=>openPage(name);

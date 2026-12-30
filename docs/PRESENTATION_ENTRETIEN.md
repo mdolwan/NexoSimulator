@@ -7,9 +7,9 @@ J'ai développé NexoSimulator, un simulateur local de flux monétiques et banca
 L'objectif est de reproduire, avec des données exclusivement fictives, des situations
 qu'une équipe paiement doit savoir analyser : acceptation et refus, remboursement,
 doublon, perte de réponse et écart de statut. Le projet associe un moteur de paiement
-inspiré de NEXO Retailer, un cycle simplifié de virement ISO 20022, une persistance SQLite
+inspiré de NEXO Retailer, un cycle simplifié de virement ISO 20022, un moteur ISO 8583 et une passerelle, des ateliers EMV/ISO 7816/NFC et un parcours virtuel de bout en bout, une persistance SQLite
 et un tableau de bord. J'ai également construit une recette automatisée comportant
-27 scénarios métier et 496 points de contrôle. Ce projet illustre ma capacité à relier
+33 scénarios métier et 751 points de contrôle. Ce projet illustre ma capacité à relier
 les messages, les règles fonctionnelles, les états enregistrés et les tests.
 Il s'agit d'une démonstration pédagogique, et non d'une solution de paiement certifiée.
 
@@ -18,7 +18,7 @@ Préparer une base de démonstration neuve avec la commande du README.
 
 | Durée | Action | Message à transmettre |
 | --- | --- | --- |
-| 0:00–0:45 | Montrer le dashboard et les deux univers NEXO/ISO | Observer états et montants par devise, sans confusion entre flux. |
+| 0:00–0:45 | Historique du parcours : Consulter 00 puis 51 | Voir la décision originale, les messages et soldes avant/après sans paiement. |
 | 0:45–2:00 | Paiement de 100 €, déjà remboursé de 25 € ; demander 100 € | Refus métier : le solde de 75 € est préservé. HTTP 200 ne vaut pas succès métier. |
 | 2:00–3:00 | Demander 75 € avec un ServiceID neuf, puis rejouer la même requête | Remboursement total, rejeu idempotent : pas de deuxième remboursement. |
 | 3:00–4:00 | Consulter lot ISO partiel et journal | Le règlement fictif de 200 € au total produit 4 écritures équilibrées. |
@@ -47,6 +47,6 @@ et une gestion des accès adaptées, des validations réglementaires et des essa
 Le projet ne traite aucune donnée bancaire réelle.
 
 ## Ligne CV proposée
-Développement d'un simulateur local NEXO Retailer / ISO 20022 (Python, FastAPI,
+Développement d'un simulateur local NEXO Retailer / ISO 20022 / ISO 8583 / EMV / cartes virtuelles ISO 7816 et NFC (Python, FastAPI,
 SQLite) : validation JSON/XML/XSD, idempotence, gestion du cycle de vie des paiements,
-tableau de bord, 27 scénarios automatisés et rapports de recette.
+tableau de bord, 33 scénarios automatisés et rapports de recette.
