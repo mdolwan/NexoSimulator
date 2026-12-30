@@ -1,7 +1,7 @@
 """Catalogue des scénarios prédéfinis du profil privé de démonstration."""
 from dataclasses import dataclass
 
-CATALOG_VERSION = "1.0"
+CATALOG_VERSION = "2.0"
 
 @dataclass(frozen=True)
 class Scenario:
@@ -40,6 +40,12 @@ CATALOG = (
     Scenario("ISO-09", "ISO 20022", "EXCEPTION", "Doublon EndToEndId", "Détecter une transaction déjà référencée dans un autre lot."),
     Scenario("ISO-10", "ISO 20022", "EXCEPTION", "Somme de contrôle incohérente", "Refuser une CtrlSum différente de la somme des transferts."),
     Scenario("ISO-11", "ISO 20022", "EXCEPTION", "Échec de validation XML et rollback", "Injecter un rejet XSD de camt.054, vérifier le rollback puis reprendre."),
+    Scenario("C8583-01", "ISO 8583", "NORMAL", "Autorisation, capture puis remboursement", "Vérifier la réservation, la capture partielle, la libération du reliquat et le remboursement lié par DE90."),
+    Scenario("GW-01", "Passerelle", "EXCEPTION", "Remboursement excessif et rejeu", "Corréler NEXO/ISO 8583, rejeter le dépassement en totalité et relire le remboursement après réouverture."),
+    Scenario("EMV-01", "EMV / BER-TLV", "EXCEPTION", "Cohérence DE55 et DE4", "Encoder et décoder les 12 tags fictifs ; refuser un montant incohérent avant toute décision, puis accepter le montant correct."),
+    Scenario("JNY-01", "Parcours de paiement", "NORMAL", "Achat à contact et consultation durable", "ATR/APDU → DE55 → NEXO → 0200/0210 ; retrouver les messages originaux et rejouer sans nouveau débit."),
+    Scenario("JNY-02", "Parcours de paiement", "EXCEPTION", "Sans contact : solde insuffisant (51)", "REQA/PPSE/APDU, refus 51, consultation du motif, puis rejeu exact après réouverture sans débit."),
+    Scenario("JNY-03", "Parcours de paiement", "EXCEPTION", "Aucune carte ou collision", "Bloquer les deux parcours NFC avant l’envoi NEXO/ISO et vérifier qu’aucune décision financière n’existe."),
     Scenario("DB-01", "SQLite", "NORMAL", "Reprise des données persistantes", "Rouvrir la base et retrouver l'achat remboursé, le cycle et les écritures."),
     Scenario("API-01", "API", "EXCEPTION", "JSON invalide et champ interdit", "Refuser le JSON ambigu et vérifier l'absence de données métier enregistrées."),
     Scenario("API-02", "API", "EXCEPTION", "XSD indisponible", "Injecter un validateur absent ; vérifier HTTP 503 et zéro paiement."),

@@ -78,7 +78,7 @@ class LocalHttpTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_openapi_release_version(self):
         doc = (await self.client.get("/openapi.json")).json()
-        self.assertEqual(__version__,"2.0.0")
+        self.assertEqual(__version__,"3.0.0")
         self.assertEqual(doc["info"]["version"],__version__)
         self.assertIn("403",doc["paths"][NEXO]["post"]["responses"])
 
@@ -107,6 +107,10 @@ class DemoSeedTests(unittest.TestCase):
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM nexo_payments").fetchone()[0],6)
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM iso_flows").fetchone()[0],4)
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM iso_transfers").fetchone()[0],5)
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM iso8583_operations").fetchone()[0],4)
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM gateway_operations").fetchone()[0],3)
+                self.assertEqual(conn.execute("SELECT posted_minor,reserved_minor FROM iso8583_cards WHERE card_id='DEMO-ACTIVE'").fetchone(),(42500,5000))
+                self.assertEqual(conn.execute("SELECT response_code FROM iso8583_operations ORDER BY revision").fetchall(),[("00",),("00",),("51",),("00",)])
                 self.assertEqual(conn.execute("SELECT balance_minor FROM iso_accounts ORDER BY account_id").fetchall(),[(80000,),(70000,)])
                 self.assertEqual(conn.execute("SELECT refunded_minor FROM nexo_payments WHERE state='PARTIALLY_REFUNDED'").fetchone()[0],2500)
             contents=target.read_bytes()

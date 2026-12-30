@@ -20,7 +20,7 @@ from app.services.persistent_engines import PersistentRetailerEngine
 
 class ScenarioRunnerTests(unittest.TestCase):
     def test_catalog_matches_handlers(self):
-        self.assertEqual(len(CATALOG),27)
+        self.assertEqual(len(CATALOG),33)
         self.assertEqual(len(CATALOG),len(BY_ID))
         self.assertEqual(set(BY_ID),set(HANDLERS))
         self.assertEqual(set(s.category for s in CATALOG),{"NORMAL","EXCEPTION"})
@@ -31,8 +31,8 @@ class ScenarioRunnerTests(unittest.TestCase):
         from app import __version__
         self.assertEqual(report["applicationVersion"],__version__)
         self.assertEqual(report["status"],"PASS",report["cases"])
-        self.assertEqual(report["summary"]["total"],27)
-        self.assertEqual(report["summary"]["passed"],27)
+        self.assertEqual(report["summary"]["total"],33)
+        self.assertEqual(report["summary"]["passed"],33)
         self.assertEqual(report["summary"]["errors"],0)
         self.assertEqual(report["summary"]["failedChecks"],0)
         self.assertGreaterEqual(report["summary"]["checks"],400)
@@ -53,7 +53,7 @@ class ScenarioRunnerTests(unittest.TestCase):
             with db.transaction() as conn: before=list(conn.iterdump())
             # Le worker ne peut pas ouvrir par erreur ce fichier existant.
             with patch.dict(os.environ,{"NEXOSIM_DB_PATH":str(path)}):
-                report=scenarios.run_campaign(["NEX-05","DB-01","ISO-01","ISO-11"])
+                report=scenarios.run_campaign(["NEX-05","DB-01","ISO-01","ISO-11","C8583-01","JNY-01","JNY-02","JNY-03"])
             self.assertEqual(report["status"],"PASS")
             with db.transaction() as conn: after=list(conn.iterdump())
             self.assertEqual(before,after)
@@ -64,6 +64,13 @@ class ScenarioRunnerTests(unittest.TestCase):
         report=scenarios.run_campaign(ids)
         self.assertEqual([x["id"] for x in report["cases"]],ids)
         self.assertEqual(report["summary"]["passed"],4)
+
+    def test_card_campaign_cases_are_independent(self):
+        ids=["JNY-02","C8583-01","GW-01","JNY-03","JNY-01","EMV-01"]
+        report=scenarios.run_campaign(ids)
+        self.assertEqual(report["status"],"PASS",report["cases"])
+        self.assertEqual([x["id"] for x in report["cases"]],ids)
+        self.assertEqual(report["summary"]["passed"],6)
 
     def test_invalid_selection(self):
         for value,code in (([],"INVALID_SCENARIO_SELECTION"),(["BOGUS"],"UNKNOWN_SCENARIO_ID"),
@@ -135,7 +142,7 @@ class ScenarioApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_catalog_and_assets(self):
         response=await self.client.get("/api/scenarios/catalog")
         self.assertEqual(response.status_code,200)
-        self.assertEqual(len(response.json()["scenarios"]),27)
+        self.assertEqual(len(response.json()["scenarios"]),33)
         self.assertIn("scenario-content",(await self.client.get("/")).text)
         self.assertEqual((await self.client.get("/static/scenarios.js")).status_code,200)
         op=(await self.client.get("/openapi.json")).json()["paths"]["/api/scenarios/run"]["post"]

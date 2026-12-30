@@ -42,8 +42,13 @@
                 ["Paiements Retailer",data.counts.nexo_payments],["Requêtes Retailer",data.counts.nexo_requests],
                 ["Cycles ISO 20022",data.counts.iso_flows],["Messages ISO",data.counts.iso_messages],
                 ["Écritures comptables",data.counts.iso_ledger_entries],["Relevés camt.053",data.counts.iso_statements],
-                ["Événements d’audit",data.counts.audit_events]]);
+                ["Transactions ISO 8583",data.counts.iso8583_transactions],["Décisions / événements ISO 8583",data.counts.iso8583_operations],
+                ["Décisions passerelle NEXO / ISO 8583",data.counts.gateway_operations],["Événements d’audit",data.counts.audit_events]]);
             cards("storage-accounts",data.accounts.map(a=>[a.accountId,a.balance+" "+a.currency]));
+            cards("storage-iso8583-cards",data.iso8583Cards.map(a=>[a.cardId,a.available===null?"—":a.available+" EUR disponibles"]));
+            table("storage-iso8583",data.recentIso8583Transactions,7,r=>[
+                r.rrn+" / "+r.cardId,r.mti,r.state,r.amount+" EUR",r.refunded+" EUR",r.parentRrn||"—"],
+                ()=>window.gotoPage("iso8583"));
             table("storage-nexo",data.recentNexoPayments,5,r=>[
                 r.saleTransactionId+" / "+r.ServiceID,r.state,r.amount+" "+r.currency,r.refunded+" "+r.currency],
                 r=>window.resumeRetailerPayment(r));
@@ -52,7 +57,7 @@
             table("storage-audit",data.recentAuditEvents,4,r=>[r.occurred_at,r.protocol,r.outcome,r.http_status]);
         } catch(e) {
             $("storage-status").textContent="Lecture de l’historique impossible. Vérifiez le service et réessayez.";
-            for(const id of ["storage-counts","storage-accounts","storage-nexo","storage-iso","storage-audit"])
+            for(const id of ["storage-counts","storage-accounts","storage-iso8583-cards","storage-nexo","storage-iso","storage-iso8583","storage-audit"])
                 $(id).replaceChildren();
         } finally {refresh.disabled=false;}
     };

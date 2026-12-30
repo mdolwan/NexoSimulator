@@ -64,10 +64,43 @@ async def populate(app):
         await flow("SEED4", ("50.00",), None, "ACCEPTED")
         for account in ("DEMO-A", "DEMO-B"):
             await send("GET", ISO+"/statements/"+account)
+        # V3: add a complete contact purchase, a partial gateway refund,
+        # an issuer-declined contactless journey and a separate active hold.
+        journey="/api/journey"
+        sid=(await send("GET",journey))["sessionId"]
+        async def buy(mode,scenario,code):
+            draft=await send("POST",journey+"/prepare",json={
+                "sessionId":sid,"mode":mode,"cardId":"DEMO-ACTIVE",
+                "amount":"100.00","scenario":scenario})
+            expect(draft["status"],"READY")
+            decision=await send("POST",journey+"/send",json={"sessionId":sid,"journeyId":draft["journeyId"]})
+            expect(decision["decision"]["responseCode"],code)
+            return decision
+        contact=await buy("contact","normal","00")
+        correlation=contact["decision"]["correlation"]
+        request=reversal(correlation["poiTransactionId"],"DEMO-REF1","25.00")
+        request["SaleToPOIRequest"]["MessageHeader"].update(
+            SaleID=correlation["saleId"],POIID=correlation["poiId"])
+        partial=await send("POST","/api/gateway",json={"sessionId":sid,"nexo":request})
+        expect(partial["iso8583"]["responseCode"],"00")
+        expect(partial["iso8583"]["after"]["posted"],"425.00")
+        declined=await buy("contactless","insufficient_funds","51")
+        expect(declined["decision"]["effect"],"NONE")
+        card="/api/iso8583/simulator"
+        prepared=await send("POST",card+"/prepare",json={
+            "sessionId":sid,"mti":"0100","cardId":"DEMO-ACTIVE","amount":"50.00"})
+        hold=await send("POST",card+"/send",json={"sessionId":sid,"wire":prepared["request"]["wire"]})
+        expect(hold["responseCode"],"00")
+        expect(hold["after"]["posted"],"425.00")
+        expect(hold["after"]["reserved"],"50.00")
+        expect(hold["after"]["available"],"375.00")
+        expect((await send("GET",journey))["operationCount"],2)
         result = await send("GET", "/api/storage/overview")
         expect(result["counts"]["nexo_payments"], 6)
         expect(result["counts"]["iso_flows"], 4)
         expect(result["counts"]["iso_transfers"], 5)
+        expect(result["counts"]["iso8583_operations"], 4)
+        expect(result["counts"]["gateway_operations"], 3)
         expect([a["balance"] for a in result["accounts"]], ["800.00","700.00"])
 
 
@@ -110,7 +143,7 @@ def cli():
         # Pas de chemin utilisateur ni de corps de message dans une erreur.
         print("Échec : "+(str(exc) if isinstance(exc, DemoError) else getattr(exc, "code", "DEMO_CREATION_FAILED")), file=sys.stderr)
         return 1
-    print("Démo créée : 6 paiements NEXO, 4 lots ISO (5 virements), 2 relevés.")
+    print("Démo créée : 6 paiements NEXO autonomes, 4 lots ISO 20022 (5 virements), 2 relevés, 4 décisions ISO 8583 dont 2 parcours (00/51) et 1 remboursement passerelle.")
     return 0
 
 

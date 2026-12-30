@@ -201,13 +201,13 @@ class DashboardTests(unittest.IsolatedAsyncioTestCase):
         ids=Counter(doc.xpath("//@id"))
         self.assertTrue(all(n==1 for n in ids.values()))
         pages=doc.xpath("//button[@data-page]/@data-page")
-        self.assertEqual(set(pages),{"dashboard","retailer","flow","nexo","iso","scenario","storage"})
+        self.assertEqual(set(pages),{"dashboard","retailer","flow","nexo","iso","scenario","storage","iso8583","gateway","emv","smartcard","contactless","journey"})
         for page in pages:self.assertEqual(ids[page+"-content"],1)
         self.assertIn("dashboard-content",doc.xpath('//*[@aria-current="page"]/@id')[0].replace("-tab","-content"))
         for path in doc.xpath("//script/@src")+doc.xpath("//link[@rel='stylesheet']/@href"):
             self.assertTrue(path.startswith("/static/"))
             self.assertEqual((await self.client.get(path)).status_code,200,path)
-        for elem in ("retailer-amount","retailer-currency","retailer-response","nexo-response","iso-response","dashboard-recent"):
+        for elem in ("retailer-amount","retailer-currency","retailer-response","nexo-response","iso-response","dashboard-recent","gateway-json","gateway-history","gateway-nexo-response","emv-elements","emv-hex","emv-iso-request","smartcard-apdu","smartcard-history","cl-hex","cl-history","jr-timeline","jr-history"):
             self.assertIn(elem,ids)
         openapi=(await self.client.get("/openapi.json")).json()
         self.assertIn(URL,openapi["paths"])

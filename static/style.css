@@ -251,3 +251,80 @@ textarea{height:365px;resize:vertical;display:block;margin:10px 0 0;white-space:
   .scenario-result summary small{display:block;margin:4px 0 0 0;}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;}}
+
+/* Atelier ISO 8583 */
+.iso8583-workspace textarea{height:310px;}
+.iso8583-profile-panel .retailer-controls{align-items:end;}
+.iso8583-profile-panel .retailer-controls button{margin-top:5px;width:100%;}
+.iso8583-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px;}
+.iso8583-kpis>div{background:#f5f8fc;border:1px solid var(--border);border-radius:8px;padding:12px;min-width:0;}
+.iso8583-kpis span{display:block;color:var(--muted);font-size:11px;}
+.iso8583-kpis strong{display:block;font-family:Consolas,monospace;font-size:13px;overflow-wrap:anywhere;}
+.iso8583-bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:12px 0;}
+.iso8583-bit{background:#eef1f6;color:#53657d;border:1px solid #e1e7ef;border-radius:4px;text-align:center;padding:5px 1px;font-size:11px;font-variant-numeric:tabular-nums;}
+.iso8583-bit.set{background:#2467c9;border-color:#2467c9;color:white;font-weight:700;}
+#iso8583-response{max-height:300px;overflow:auto;}
+@media(max-width:720px){.iso8583-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.iso8583-bits{grid-template-columns:repeat(8,minmax(0,1fr));}}
+
+/* Session bancaire ISO 8583, indépendante de l’atelier de codec. */
+.iso8583-sim-panel .sim-summary{grid-template-columns:repeat(3,minmax(0,1fr));}
+.iso8583-sim-panel .sim-summary strong{font-family:inherit;font-size:16px;}
+.iso8583-sim-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.iso8583-sim-form label{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.iso8583-sim-form [hidden]{display:none!important;}
+.iso8583-sim-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.iso8583-sim-actions button{margin:0;width:auto;flex:1 1 190px;}
+.iso8583-sim-io{grid-template-columns:repeat(2,minmax(0,1fr));}
+.iso8583-sim-io .response-box{height:275px;max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;}
+.iso8583-sim-trace{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 0;}
+.iso8583-sim-trace li{border-left:3px solid #2467c9;background:#f5f8fc;border-radius:4px;padding:8px 12px;color:#34465d;overflow-wrap:anywhere;}
+.iso8583-sim-trace strong{display:block;color:#203a59;font-size:12px;margin-bottom:3px;}
+@media(max-width:720px){.iso8583-sim-form,.iso8583-sim-io,.iso8583-sim-panel .sim-summary{grid-template-columns:minmax(0,1fr);}}
+.iso8583-sim-actions [hidden]{display:none!important;}
+#iso8583-sim-transactions td,#iso8583-sim-history td{font-variant-numeric:tabular-nums;}
+#iso8583-sim-transactions td:first-child{min-width:145px;}
+
+/* Gateway: a compact, responsive path plus side-by-side wire messages. */
+.gateway-flow{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.gateway-flow>div{flex:1 1 130px;min-width:0;background:#f4f8fc;border:1px solid var(--border);border-radius:8px;padding:13px}
+.gateway-flow strong,.gateway-flow span{display:block;overflow-wrap:anywhere}
+.gateway-flow span{color:var(--muted);font-size:12px;padding-top:5px}
+.gateway-flow>i{color:var(--muted);font-style:normal}
+.gateway-short{min-height:180px;max-height:420px}
+
+/* BER-TLV: byte-level inspector and synthetic message workspace. */
+.emv-editors textarea{min-height:230px;height:280px}
+#emv-elements td:nth-child(4){font-family:Consolas,monospace;overflow-wrap:anywhere;max-width:230px}
+#emv-elements td:nth-child(2){font-family:Consolas,monospace;font-weight:650}
+#gateway-emv{margin:8px 0 12px}
+/* Virtual smart-card lab: keep HEX and structured results readable. */
+.smartcard-io textarea{min-height:90px;height:110px}
+.smartcard-io .response-box{min-height:145px;max-height:360px}
+#smartcard-export-hex{min-height:80px;max-height:180px;margin-bottom:12px}
+#smartcard-aid{overflow-wrap:anywhere;font-size:16px}
+#cl-export-hex{min-height:80px;max-height:180px;margin-bottom:12px}
+#cl-state,#cl-uid,#cl-resolved{overflow-wrap:anywhere;font-size:16px}
+#jr-poi,#jr-rrn,#jr-service{overflow-wrap:anywhere;font-size:15px}
+#journey-content .smartcard-io .response-box{min-height:180px;max-height:420px}
+#jr-timeline button,#jr-history button{white-space:nowrap}
+
+/* Native modal: the details are visible even when the selected row is far from the bottom. */
+#jr-step-dialog{width:min(1060px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--border);border-radius:var(--radius);padding:22px;color:var(--text);background:var(--panel);box-shadow:0 12px 50px #13223842}
+#jr-step-dialog::backdrop{background:#13223899}
+#jr-step-dialog .jr-dialog-heading{align-items:flex-start;gap:14px}
+#jr-message-title{overflow-wrap:anywhere}
+#jr-step-dialog .response-box:focus-visible{outline:3px solid #86b5f7;outline-offset:2px}
+@media(max-width:720px){#jr-step-dialog{padding:14px}#jr-step-dialog .smartcard-io .response-box{min-height:110px;max-height:230px}}
+
+/* Visible read-only history inspector (same native dialog as the step inspector). */
+#jr-history-dialog{width:min(1060px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--border);border-radius:var(--radius);padding:22px;color:var(--text);background:var(--panel);box-shadow:0 12px 50px #13223842}
+#jr-history-dialog::backdrop{background:#13223899}
+#jr-history-dialog .jr-dialog-heading{align-items:flex-start;gap:14px}
+#jr-history-dialog summary{cursor:pointer;font-weight:650;padding:8px 0}
+#jr-history-dialog .response-box:focus-visible,#jr-result-panel:focus-visible{outline:3px solid #86b5f7;outline-offset:2px}
+.jr-history-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.jr-history-meta > div{border-top:1px solid var(--border);padding-top:7px;min-width:0}
+.jr-history-meta dt{font-size:12px;color:var(--muted)}
+.jr-history-meta dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+#jr-result-panel{scroll-margin-top:16px}
+@media(max-width:720px){#jr-history-dialog{padding:14px}.jr-history-meta{grid-template-columns:1fr}#jr-history-dialog .smartcard-io .response-box{min-height:110px;max-height:230px}}

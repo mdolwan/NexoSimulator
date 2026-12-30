@@ -13,6 +13,10 @@ from app.scenario_catalog import BY_ID, CATALOG_VERSION
 from app.scenario_cases import HANDLERS, NEXO, ISO, payment, ref_request, batch
 from app.storage import Database, utc_now
 from app.services.persistent_engines import PersistentRetailerEngine, PersistentIsoFlowEngine
+from app.services.persistent_iso8583 import PersistentISO8583Simulator
+from app.services.journey import JourneyLab
+from app.services.smartcard import SmartcardLab
+from app.services.contactless import ContactlessLab
 
 class StopCase(Exception):
     """Un contrôle préalable a échoué ; les contrôles dépendants ne sont pas exécutés."""
@@ -36,6 +40,12 @@ class CaseContext:
         self.main.database=db
         self.main.retailer_engine=PersistentRetailerEngine(db)
         self.main.iso_flow_engine=PersistentIsoFlowEngine(db)
+        # Rebind every newer adapter too: otherwise it would use startup.db
+        # and share the card session between independent campaign cases.
+        self.main.iso8583_simulator=PersistentISO8583Simulator(db)
+        self.main.journey_lab=JourneyLab()
+        self.main.card_lab=SmartcardLab()
+        self.main.contactless_lab=ContactlessLab()
 
     def eq(self,label,expected,actual,fatal=False):
         success=expected==actual and type(expected) is type(actual)
